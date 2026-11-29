@@ -38,7 +38,7 @@ Toàn bộ các yêu cầu chức năng được đánh số định danh duy nh
 | **FR-03** | Quản lý giỏ hàng | **Must Have** | Khách hàng thêm món vào giỏ, tăng/giảm số lượng, gộp món trùng cấu hình, xóa món, và tính tổng tiền giỏ hàng chính xác. | Ass 1 §8 (T5), Ass 2 §7.1 |
 | **FR-04** | Đăng ký, đăng nhập và JWT | **Must Have** | Khách hàng đăng ký tài khoản mới bằng email/mật khẩu, đăng nhập nhận JWT Bearer Token, mật khẩu băm một chiều an toàn bằng bcrypt. | Ass 1 §8 (T7), Ass 2 §7.1 |
 | **FR-05** | Tạo đơn hàng | **Must Have** | Tiếp nhận thông tin từ giỏ hàng, xác thực dữ liệu đầu vào, kiểm tra tồn kho thành phẩm, khởi tạo đơn hàng mới ở trạng thái chờ thanh toán `PENDING`. UC-04 hoàn tất thành công sau COMMIT TX1 và trả kết quả PENDING. | Ass 1 §8 (T6), Ass 2 §7.1 |
-| **FR-06** | Thanh toán mô phỏng | **Must Have** | Xử lý thanh toán không tiền mặt qua Ví điện tử (`E_WALLET`) hoặc Thẻ ngân hàng (`BANK_CARD`) qua Mock Payment Service, chuyển trạng thái đơn sang `PAID`. UC-10 được kích hoạt độc lập trên đơn đã tồn tại và hoàn tất khi TX2 đã COMMIT PAID. | Ass 1 §8 (T8), Ass 2 §7.1 |
+| **FR-06** | Thanh toán mô phỏng | **Must Have** | Xử lý thanh toán không tiền mặt qua MoMo (`MOMO`), VietQR (`VIETQR`) hoặc thẻ (`CARD`) qua Mock Payment Service, chuyển trạng thái đơn sang `PAID`. UC-10 được kích hoạt độc lập trên đơn đã tồn tại và hoàn tất khi TX2 đã COMMIT PAID. | Ass 1 §8 (T8), Ass 2 §7.1 |
 | **FR-07** | Quản lý trạng thái đơn | **Must Have** | Kiểm soát chặt chẽ vòng đời đơn hàng qua Máy trạng thái hữu hạn (`assertTransition`), ngăn chặn mọi chuyển tiếp trạng thái bất hợp lệ hoặc nhảy cóc. | Ass 1 §9.1, Ass 2 §4.3 |
 | **FR-08** | Idempotent Payment | **Must Have** | Sử dụng HTTP Header `Idempotency-Key` (chuẩn UUID-v4) và ràng buộc duy nhất trong CSDL để loại bỏ rủi ro trừ tiền hoặc tạo giao dịch trùng lặp khi retry. | Ass 1 §9.2, Ass 2 §4.2 |
 | **FR-09** | Kiểm soát tồn kho đồng thời | **Must Have** | Sử dụng Database Transaction và Optimistic Locking (cột `version`) để loại bỏ hoàn toàn rủi ro bán vượt tồn kho thành phẩm (Overselling) khi có nhiều yêu cầu đồng thời. | Ass 1 §9.3, Ass 2 §4.2 |
@@ -155,7 +155,7 @@ Scenario: Từ chối tạo đơn khi giỏ hàng trống hoặc sản phẩm h�
 ```gherkin
 Scenario: Thanh toán mô phỏng thành công
   Given đơn hàng đang ở trạng thái PENDING với tổng tiền 48.000đ
-  When khách hàng gửi yêu cầu thanh toán (POST /api/payments) qua ví điện tử
+  When khách hàng gửi yêu cầu thanh toán (POST /api/payments) với method MOMO
   Then Mock Payment Service phản hồi giao dịch được chấp thuận (SUCCESS)
   And trạng thái đơn hàng được chuyển từ PENDING sang PAID
   And hệ thống kích hoạt trừ tồn kho thành phẩm tương ứng và làm trống giỏ hàng

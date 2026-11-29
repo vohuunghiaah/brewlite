@@ -22,6 +22,16 @@ Bắt đầu ở Level 1 để theo một đơn từ menu đến lịch sử. Kh
 - Lần bồi hoàn do OCC trả 409. Replay khi Payment đã REFUNDED trả 201. Khi trả đơn cũ từ lịch sử, UI dùng các món của đơn đó và giữ giỏ hiện tại. A10/S10 phân biệt các trường hợp này. [Controller][pc] · [UI và kết quả replay][webtests]
 - Tách mã nhận món đã lưu khi PAID khỏi ID số ở PENDING. Các khác biệt giữa dữ liệu đã commit và nội dung UI có thể hiển thị được ghi riêng cho Project Leader. [Phiếu đối chiếu implementation](task2-implementation-findings.md)
 
+## Kết quả rà soát Activity theo §4.1
+
+| Sơ đồ | Điểm đã đối chiếu trên nguồn và bản xuất | Kết quả |
+|---|---|---|
+| Unified | Khách nhập email/mật khẩu trước bước xác thực của BrewLite. Gateway SUCCESS mở TX2. Chỉ nhánh COMMIT PAID hiện mã nhận món. Xung đột kho đi sang bồi hoàn. | PASS |
+| UC-04 | JWT/DTO sai trả 401/400 trước TX1. Lỗi sản phẩm, cấu hình hoặc ghi DB trong TX1 đi qua rollback. Tất cả phản hồi về Next.js UI, giữ giỏ cả khi lỗi lẫn khi tạo PENDING. | PASS |
+| UC-10 | POST /payments dùng MOMO, VIETQR hoặc CARD. Replay khóa khớp ở trạng thái cuối trả 201 từ Payment cũ. PENDING tra merchantReference, REFUND_PENDING dùng lại refundKey. TX2/TX3/TX4 tách biệt. UI xử lý 201 FAILED/PENDING và phân biệt kết quả bồi hoàn 409 lần đầu với 201 khi replay. | PASS |
+
+A10 dùng bốn swimlane. Nhóm NestJS API và PostgreSQL trong một làn để đọc trọn từng transaction. Khách hàng, Next.js UI và Mock Payment Service có làn riêng. Đã kiểm lại guard, các nút hình thoi và đường về UI trên PDF một trang của cả ba sơ đồ. [PaymentsController][pc] · [PaymentsService][pay] · [PaymentMethod][paymententity] · [MenuPage][ui]
+
 ## Ma trận tiêu chí Assignment 2
 
 Các liên kết trong cột bằng chứng mở đúng cặp PlantUML/SVG của bản được kiểm. Phần xuất bản phía trên có thêm PNG và PDF cho từng hàng.

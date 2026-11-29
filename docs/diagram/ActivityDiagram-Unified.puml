@@ -23,35 +23,45 @@ start
 :Xem menu và chọn đồ uống;
 :Chọn size, topping, số lượng\nvà xác nhận giỏ hàng;
 |BrewLite|
-if (Đã đăng nhập?) then (chưa)
+if () then ([Chưa đăng nhập])
   :Mở đăng nhập và giữ giỏ;
-  if (Xác thực thành công?) then (có)
+  |Khách hàng|
+  :Nhập email và mật khẩu;
+  |BrewLite|
+  :Xác thực thông tin đăng nhập;
+  if () then ([Hợp lệ])
     :Trở lại checkout;
-  else (không)
+  else ([Sai thông tin])
     :Báo lỗi đăng nhập;
     stop
   endif
-else (rồi)
+else ([Đã đăng nhập])
 endif
 :UC-04 · Kiểm tra JWT và dữ liệu;\nđọc giá, tồn kho trong TX1;
-if (Tạo được đơn?) then (có)
+if () then ([Tạo được đơn])
   :COMMIT đơn PENDING và các món;\ngiữ giỏ, chưa giữ hoặc trừ kho;
-else (không)
-  :Báo hết hàng hoặc lỗi yêu cầu / ghi đơn;
+else ([Hết hàng / lỗi tạo đơn])
+  :Báo lỗi để khách sửa giỏ;
   stop
 endif
 |Khách hàng|
 :Chọn thanh toán đơn vừa tạo;
 |BrewLite|
-:UC-10 · Kiểm tra khóa và xử lý\nthanh toán qua dịch vụ mô phỏng;
-if (Kết quả thanh toán?) then (SUCCESS)
-  :Xác nhận PAID sau TX2/OCC;\nhiện mã nhận món và xóa giỏ đơn này;
-else (khác)
-  if (Bị từ chối?) then (FAILED)
+:UC-10 · Kiểm tra khóa và gọi\nMock Payment Service;
+if () then ([Gateway SUCCESS])
+  :Kiểm tra kho và cập nhật bằng OCC trong TX2;
+  if () then ([COMMIT PAID])
+    :Hiện mã nhận món và xóa giỏ của đơn này;
+  else ([Xung đột kho])
+    :Rollback và bồi hoàn theo UC-10;\nhiện kết quả cho khách;
+    stop
+  endif
+else ([FAILED / PENDING])
+  if () then ([FAILED])
     :Báo thanh toán thất bại;\nđơn PAYMENT_FAILED;
     stop
-  else (đang chờ / bồi hoàn)
-    :Hiện thông báo theo phản hồi;\nchi tiết tại UC-10;
+  else ([PENDING])
+    :Báo giao dịch chờ đối soát;
     stop
   endif
 endif

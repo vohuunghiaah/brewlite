@@ -47,7 +47,7 @@
 Bản chất của `UC-10` là **thực hiện giao dịch thanh toán qua dịch vụ mô phỏng trên đơn đã có**. Trách nhiệm cụ thể của `UC-10`:
 1. Tiếp nhận mã đơn hàng đã tồn tại ở trạng thái `PENDING` (hoặc trạng thái hợp lệ để thử lại như `PAYMENT_FAILED`).
 2. Kiểm tra quyền sở hữu đơn hàng và tính toàn vẹn của số tiền thanh toán (`amount === order.totalAmount`).
-3. Tiếp nhận phương thức thanh toán ví điện tử (`E_WALLET`) hoặc thẻ (`BANK_CARD`).
+3. Tiếp nhận phương thức thanh toán MoMo (`MOMO`), VietQR (`VIETQR`) hoặc thẻ (`CARD`).
 4. Gửi yêu cầu `POST /payments` kèm HTTP Header `Idempotency-Key` (chuẩn UUID v4).
 5. Tương tác với Cổng thanh toán mô phỏng (Mock Payment Service) và nhận kết quả giao dịch.
 6. Xử lý đồng thời và kiểm soát trừ tồn kho thành phẩm bằng khóa lạc quan OCC.
@@ -73,7 +73,7 @@ Bản kết xuất đồ họa chính thức được nhúng trực tiếp dư�
 | Thuộc tính | Chi tiết đặc tả |
 | :--- | :--- |
 | **Actor chính / phụ** | Khách hàng (Customer) / Cổng thanh toán mô phỏng (Mock Payment Service). |
-| **Trigger** | Khách hàng chọn thanh toán một đơn đã tồn tại, chọn Ví/Thẻ và xác nhận thanh toán. |
+| **Trigger** | Khách hàng chọn thanh toán một đơn đã tồn tại, chọn MOMO, VIETQR hoặc CARD và xác nhận thanh toán. |
 | **Tiền điều kiện** | Đơn tồn tại, khách hàng có quyền sở hữu; Order PENDING hoặc PAYMENT_FAILED; không có giao dịch đang xử lý, chưa xác định, đang hoàn tiền hoặc đã hoàn ngăn tạo giao dịch mới. Sau khi xác thực JWT, API tra khóa toàn cục. Với khóa cũ, API kiểm tra chủ sở hữu và dữ liệu trước khi trả kết quả. Khác chủ trả 403, cùng chủ nhưng khác orderId/amount/method trả 409; điều kiện tạo giao dịch mới chỉ áp dụng khi chưa có khóa trong phạm vi hợp lệ. Gửi lại khóa hợp lệ có thể trả kết quả cũ khi Order đã PAID. |
 | **Hậu điều kiện thành công** | Payment SUCCESS, Order PAID và tồn kho được trừ đúng một lần sau COMMIT TX2. Khách hàng nhận kết quả thanh toán. |
 | **Hậu điều kiện chưa thành công** | TX1 đã commit được bảo toàn. FAILED chuyển PAYMENT_FAILED; timeout giữ PENDING để đối soát; OCC sau SUCCESS đi theo BR-REFUND-OCC. |
@@ -81,7 +81,7 @@ Bản kết xuất đồ họa chính thức được nhúng trực tiếp dư�
 
 ### 2.3 Luồng chính UC-10
 
-1. Khách hàng chọn thanh toán đơn đã tồn tại và phương thức Ví/Thẻ.
+1. Khách hàng chọn thanh toán đơn đã tồn tại và phương thức MOMO, VIETQR hoặc CARD.
 2. Frontend gửi `POST /payments` kèm JWT, orderId, amount, method và Idempotency-Key.
 3. Backend xác thực JWT và kiểm tra quyền sở hữu đơn/giao dịch trước khi trả bất kỳ kết quả cũ nào; đối chiếu khóa/payload trong phạm vi chủ sở hữu. Cùng khóa nhưng khác payload bị từ chối với 409, không tạo attempt mới. Nếu chưa có khóa trong phạm vi hợp lệ, kiểm tra số tiền, trạng thái và cấp quyền tạo giao dịch theo cơ chế nguyên tử.
 4. Commit Payment PENDING và merchantReference trước khi gọi Mock Payment Service. Worker quét các bản ghi còn chờ.
@@ -190,7 +190,7 @@ Thiết kế phục hồi chi tiết được lưu làm cơ sở kiểm thử. C
 
 | Mã | Điều kiện kích hoạt | Cách xử lý của hệ thống |
 | :--- | :--- | :--- |
-| **ALT-01** | Khách hàng chọn thanh toán bằng Thẻ ngân hàng (Bank Card) | Thuộc UC-10 độc lập (Mục 2.3 Bước 1–2): gửi method BANK_CARD thay cho E_WALLET trên đơn đã tồn tại. |
+| **ALT-01** | Khách hàng chọn thanh toán bằng Thẻ ngân hàng (Bank Card) | Thuộc UC-10 độc lập (Mục 2.3 Bước 1–2): gửi method CARD thay cho MOMO trên đơn đã tồn tại. |
 | **ALT-02** | Khách hàng áp dụng mã khuyến mãi (`UC-09` - Should Have / FR-10) | Tại Bước 2 hoặc 3, khách hàng nhập mã `BREW20`. Hệ thống kiểm tra điều kiện model `Promotion` (đơn $\ge$ 50.000đ), chiết khấu 20%, cập nhật `discountAmount` và `totalAmount`. Bước 5 gửi kèm `promoCode`; UC-10 độc lập sử dụng số tiền đã chiết khấu khi khách chọn thanh toán sau đó. |
 | **ALT-03** | Khách hàng đặt món tiêu chuẩn không có topping | Cho phép tạo đơn với danh sách topping rỗng (`toppings: []`), đơn giá tính theo size niêm yết. |
 | **ALT-04** | Khách hàng chưa đăng nhập khi nhấn đặt hàng | Tại Bước 4, hệ thống phát hiện chưa có JWT Token; client tạm lưu giỏ hàng vào `localStorage`, chuyển hướng sang Đăng nhập (`UC-08`); sau khi đăng nhập thành công, tự động điều hướng quay lại và tiếp tục từ Bước 5. |

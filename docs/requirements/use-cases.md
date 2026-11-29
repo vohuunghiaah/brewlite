@@ -169,7 +169,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
       ]
     }
     ```
-- **Bước 5:** UC-04 đã thành công tại PENDING sau Bước 4. Khách hàng kích hoạt UC-10 độc lập và ứng dụng Next.js mở màn hình Thanh toán. Khách hàng chọn hình thức **"Ví điện tử (E_WALLET)"** và nhấn nút **"Xác nhận thanh toán"**.
+- **Bước 5:** UC-04 đã thành công tại PENDING sau Bước 4. Khách hàng kích hoạt UC-10 độc lập và ứng dụng Next.js mở màn hình Thanh toán. Khách hàng chọn một trong ba phương thức **MOMO, VIETQR, CARD** (ví dụ này dùng MOMO) và nhấn nút **"Xác nhận thanh toán"**.
 - **Bước 6:** Ứng dụng Next.js sinh mã duy nhất UUID-v4 làm `Idempotency-Key` (ví dụ minh họa: `e5f6a7b8-c9d0-4e1f-aa3b-4c5d6e7f8a9b`):
   - Client gửi request thanh toán:
     - `POST /payments`
@@ -180,7 +180,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
       ```json
       {
         "orderId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
-        "method": "E_WALLET",
+        "method": "MOMO",
         "amount": 60000,
         "mockOutcome": "SUCCESS"
       }
@@ -212,7 +212,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
       "id": "f6a7b8c9-d0e1-4f2a-bb4c-5d6e7f8a9b0c",
       "orderId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
       "idempotencyKey": "e5f6a7b8-c9d0-4e1f-aa3b-4c5d6e7f8a9b",
-      "method": "E_WALLET",
+      "method": "MOMO",
       "amount": "60000.00",
       "status": "SUCCESS",
       "transactionRef": "TXN-839201",
@@ -235,7 +235,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
 
 #### Alt-1: Thanh toán bằng phương thức Thẻ ngân hàng (Bank Card)
 - Tại **Bước 5**, thay vì chọn Ví điện tử, khách hàng chọn tùy chọn **"Thẻ ngân hàng"**.
-- Tại **Bước 6**, request gửi `POST /payments` với trường `"method": "BANK_CARD"`.
+- Tại **Bước 6**, request gửi `POST /payments` với trường `"method": "CARD"`.
 - Hệ thống Mock Payment Service xử lý qua cổng thẻ giả lập, luồng tiếp tục thành công như Bước 8 trở đi.
 
 #### Alt-2: Khách hàng áp dụng mã khuyến mãi (Promotion - Should Have - FR-10)

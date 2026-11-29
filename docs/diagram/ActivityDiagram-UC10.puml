@@ -18,57 +18,82 @@ skinparam swimlaneBorderColor #BCC7C9
 skinparam swimlaneTitleBackgroundColor #E8EEEE
 skinparam swimlaneTitleFontStyle bold
 title UC-10  ·  Thanh toán đơn đã tồn tại
-|Khách hàng + Next.js UI|
+|Khách hàng|
 start
-:Chọn đơn hiện tại hoặc từ lịch sử;\nchọn MoMo, VietQR hoặc thẻ;
-:Gửi JWT, dữ liệu và Idempotency-Key;\ngửi lại cùng yêu cầu dùng lại khóa;
+:Chọn đơn hiện tại hoặc từ lịch sử;\nchọn MOMO, VIETQR hoặc CARD;
+|Next.js UI|
+:Gửi POST /payments với JWT;\ngửi lại cùng yêu cầu dùng cùng Idempotency-Key;
 |NestJS API + PostgreSQL|
-:Kiểm tra JWT, DTO, UUID v4;\ntra khóa toàn cục và đối chiếu chủ / payload;
-if (Yêu cầu và khóa hợp lệ?) then (có)
-else (không)
-  :Từ chối · 400 / 401 / 403 / 409;
+:Xác thực JWT, kiểm tra DTO và UUID v4;
+if () then ([Hợp lệ])
+  :Tra Payment theo khóa toàn cục;
+else ([Sai JWT / DTO / khóa])
+  :Trả 401 hoặc 400;
+  |Next.js UI|
+  :Hiển thị lỗi;
   stop
 endif
-if (Đã có giao dịch?) then (chưa)
-  :Khóa đơn, kiểm tra chủ, số tiền,\ntrạng thái và giao dịch đang chờ;
-  if (Được phép thanh toán?) then (có)
-    :COMMIT Payment PENDING\nvà merchantReference;
-  else (không)
-    :Từ chối yêu cầu mới;
-    stop
-  endif
-else (có)
-  if (Payment đang PENDING?) then (có)
-  else (không)
-    :Trả kết quả đã lưu hoặc tiếp tục\nhoàn cùng refundKey nếu REFUND_PENDING;
-    stop
-  endif
+|NestJS API + PostgreSQL|
+if (Đã có Payment với cùng\nIdempotency-Key?) then ([Có])
+  :Kiểm tra chủ giao dịch,\norderId, amount và method;
+else ([Không])
+  :Khóa đơn, kiểm tra chủ, số tiền,\ntrạng thái và giao dịch đang chờ;\nCOMMIT Payment PENDING và merchantReference\nnếu đủ điều kiện;
 endif
-:Gọi Mock Payment Service ngoài transaction;\ntra cứu rồi thu nếu chưa ghi nhận;
-if (Kết quả cổng?) then (FAILED)
-  :Lưu FAILED + PAYMENT_FAILED;\nbáo từ chối, cho thử với khóa mới;
+if () then ([Từ chối])
+  :Trả 400 / 403 / 404 / 409 theo lỗi;
+  |Next.js UI|
+  :Hiển thị lỗi từ API;
   stop
-else (khác)
-  if (Còn chờ?) then (PENDING)
-    :Lưu tham chiếu, giữ Payment PENDING;\ntrả trạng thái chờ đối soát;
-    stop
-  else (SUCCESS)
-  endif
+else ([Chấp nhận])
 endif
-  :TX2 · Khóa đơn, kiểm tra đã xử lý;\ntrừ kho theo version và số lượng;
-  if (Kho cập nhật thành công?) then (có)
-    :COMMIT TX2 · SUCCESS, PAID\nvà mã nhận món;
-  else (xung đột)
-    :ROLLBACK TX2 · COMMIT TX3\nvới REFUND_PENDING và refundKey;
-    :Gọi mock refund ngoài TX3\nvới cùng refundKey;
-    if (Đã hoàn và ghi kết quả?) then (có)
-      :TX4 · REFUNDED + CANCELLED;
-    else (chưa)
-      :Giữ REFUND_PENDING để đối soát;
-    endif
-    :Trả 409 kèm trạng thái bồi hoàn;
+|NestJS API + PostgreSQL|
+if () then ([Đã kết thúc])
+  :Trả 201 · SUCCESS / FAILED / REFUNDED;\nkhông thu tiền hoặc trừ kho lần hai;
+  |Next.js UI|
+  :Hiện vé, lỗi thanh toán hoặc\nthông báo đã hoàn theo kết quả;
+  stop
+else ([Đang xử lý])
+endif
+|NestJS API + PostgreSQL|
+if () then ([PENDING])
+  |Mock Payment Service|
+  :Tra merchantReference;\nchỉ thu nếu chưa ghi nhận;
+  |NestJS API + PostgreSQL|
+  if () then ([FAILED / PENDING])
+    :FAILED · Lưu FAILED và PAYMENT_FAILED;\nPENDING · Lưu tham chiếu, chờ đối soát;\ntrả 201 kèm trạng thái;
+    |Next.js UI|
+    :FAILED · Báo từ chối, lần mới dùng khóa mới;\nPENDING · Báo chờ và giữ khóa;
+    stop
+  else ([SUCCESS])
   endif
-|Khách hàng + Next.js UI|
-:Hiện vé khi PAID, xóa giỏ nếu là đơn hiện tại;\nhiện thông báo nếu bồi hoàn;
+  |NestJS API + PostgreSQL|
+  :TX2 · Khóa đơn, đọc lại kết quả;\ntrừ kho một lần bằng OCC;
+  if () then ([OCC hợp lệ])
+    :COMMIT TX2 · SUCCESS + PAID\nvà mã nhận món; trả 201;
+    |Next.js UI|
+    :Hiện vé; chỉ xóa giỏ của đơn hiện tại;
+    stop
+  else ([Xung đột kho])
+    |NestJS API + PostgreSQL|
+    :ROLLBACK TX2; COMMIT TX3 với\nREFUND_PENDING và refundKey;
+  endif
+else ([REFUND_PENDING])
+  :Dùng lại refundKey đã lưu;
+endif
+|Mock Payment Service|
+:Hoàn theo refundKey;
+|NestJS API + PostgreSQL|
+if () then ([Hoàn thành công])
+  :TX4 · Ghi REFUNDED + CANCELLED;
+else ([FAILED / PENDING])
+  :Giữ REFUND_PENDING để đối soát;
+endif
+:Trả trạng thái hoàn tiền;\n409 khi vừa xung đột OCC, 201 khi replay;
+|Next.js UI|
+if () then ([REFUNDED])
+  :Báo đã hoàn tiền và hủy đơn;
+else ([REFUND_PENDING])
+  :Hiện thông báo của API và giữ khóa;
+endif
 stop
 @enduml
