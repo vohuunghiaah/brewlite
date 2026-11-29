@@ -1,4 +1,4 @@
-# BrewLite Assignment 2 · Nghiệm thu ngày 23/11/2026
+# BrewLite Assignment 2 · Nghiệm thu ngày 23/11/2026, cập nhật UML ngày 29/11/2026
 
 **PARTIAL.** Luồng đặt và thanh toán, migration, seed, kiểm thử Chromium/PostgreSQL, LOCAL cho Postman và HTTPS production đã có bằng chứng thực thi. Chưa thể ký nghiệm thu toàn bộ PDF v1.0 do thiếu biên bản review/retro, xác nhận người ngoài nhóm và bằng chứng NFR. Đã đọc toàn bộ bản gốc “Requirements to Deployment”, Đại học Sài Gòn. PDF §2 yêu cầu thứ tự tạo phẩm; lịch sử PR #12–43 thể hiện các lần hiệu chỉnh và bàn giao tuần tự, dù các nhánh prototype cũ đã có code trước đó.
 
@@ -9,8 +9,8 @@
 | 1.1 | PASS | context-and-scope §§1–5 có vấn đề quầy, sáu nhóm stakeholder và kỳ vọng, scope MVP/mở rộng, assumptions/constraints/risks. Phân hệ khách hàng chạy qua Chromium. |
 | 1.2 | PASS đặc tả | SRS có FR-01–13, NFR-01–07, MoSCoW, AC, overview source/SVG; C1–C4 đã duyệt. Kết quả thực thi NFR tách ở RTM. |
 | 1.3 | PASS đặc tả | use-case-place-order.md và sơ đồ use-case, actor, trigger, điều kiện, main/alternative/exception, UC-04 tạo PENDING và UC-10 thanh toán. |
-| 2.1 | PARTIAL | Activity source/SVG có swimlane, thiếu JWT, thiếu hàng, thanh toán lỗi/retry. Đã chỉnh TX1 và response; một số nhánh phục hồi chi tiết chưa đủ evidence. |
-| 2.2 | PARTIAL | Sequence có đủ 5 lifeline, validate, transaction, key và OCC. Đã chỉnh ID, HTTP và lookup. D6 theo dõi nhánh commit không xác định. |
+| 2.1 | **PASS** | Ba Activity theo §4.1 có swimlane, decision/merge, nhánh thiếu đăng nhập, hết hàng và thanh toán thất bại. [Nguồn, render và ma trận theo tiêu chí](task2-uml-acceptance.md). |
+| 2.2 | **PASS** | Ba Sequence theo §4.2 thể hiện JWT/DTO, TX1, TX2/OCC, thanh toán mô phỏng, replay, bồi hoàn và kết quả cho khách. [Đối chiếu SRS → UC → UML → code → test](asm2-cross-layer-consistency.md). |
 | 2.3 | PASS domain | Năm entity chính và hai lớp mở rộng theo PDF; source Mermaid và SVG có enum, multiplicity và phân biệt role/domain. |
 | 3.1 | PASS | Nest module + TypeORM, 4 migration, mock gateway, health, config, stdout; 7 ADR có lịch sử lựa chọn/trade-off. |
 | 3.2 | PASS sơ đồ | Deployment source/SVG cho LOCAL, CI và Lightsail. Caddy, GHCR, web/api/db, volume, network, port, env và log đều truy được tới cấu hình. |
@@ -22,6 +22,10 @@
 | 5.2 | PASS | DB rỗng, bốn migration, seed lặp lại giữ inventory, Jest/PostgreSQL/OCC, Chromium E2E, health khi dừng/khởi động lại DB. |
 | 5.3 | PASS cho release đã triển khai | GHCR digest, approved deploy, backup, migration, HTTPS smoke thành công; regression rollout trong CI. Khôi phục production thực tế cần quyền vận hành. |
 | 5.4 | PARTIAL | Public frontend/API/health hoạt động. GitHub Release và tag v1.0.0 PASS. Review/retro và ký nhận độc lập BLOCKED. Video/demo: **EXCLUDED BY USER — REQUIRED BY ORIGINAL ASSIGNMENT**. |
+
+## Tái nghiệm thu hai bộ sơ đồ · 29/11/2026
+
+Đã đối chiếu đề gốc, sáu nguồn và đủ 18 bản xuất với implementation tại ead9ffa3. Bản sơ đồ e01a87aa đã qua đủ bốn job gồm API, web, Gitleaks và Compose/Chromium/PostgreSQL. D6 và G5 tiếp tục OPEN. Task 5.4 và toàn bộ ASM2 tiếp tục PARTIAL. Project Leader duyệt thay đổi tài liệu trên PR. [Ma trận nghiệm thu và danh mục 24 tệp](task2-uml-acceptance.md) · [CI của commit sơ đồ](https://github.com/vohuunghiaah/brewlite/actions/runs/46253023876) · [Checks của HEAD PR #48](https://github.com/vohuunghiaah/brewlite/pull/48/checks).
 
 ## UML, traceability và quyết định
 
@@ -60,7 +64,7 @@ Lượt API thử trước dọn thiếu PostgreSQL nên có 30 test fail trong 
 | Baseline hồ sơ | PASS | [PR #46](https://github.com/vohuunghiaah/brewlite/pull/46) đưa main tới `775a439c05b07e1ba06cd9c062dc65f82f68df3b`. Diff từ tag gồm sáu tệp Markdown. Quality trên main đạt; job Lightsail bị skip trong lần push main và lần push tag. [Quality](https://github.com/vohuunghiaah/brewlite/actions/runs/45065617938) · [Delivery main](https://github.com/vohuunghiaah/brewlite/actions/runs/45065617848) · [Delivery tag](https://github.com/vohuunghiaah/brewlite/actions/runs/45066425863) |
 | D3 · Hiện trạng vận hành | PARTIAL | Lúc 04:29 ngày 23/11/2026 (UTC+7), GET HTTPS trên brewlite-swe.duckdns.org trả /menu 200 HTML, /api/products 200 với 15 sản phẩm, /api/health 200 với status=ok và database=up. GitHub ghi deployment production gần nhất là 7984521149 tại SHA phát hành. Digest ở thời điểm audit và luật firewall thực tế vẫn OPEN. |
 | D2 · Sự kiện sprint và bàn giao | BLOCKED | Hai sprint có backlog. [Mẫu review/retro](../handover/sprint-review-retrospective.md) và [phiếu clone độc lập](../handover/clean-clone-acceptance.md) còn trống. Chưa có biên bản hoặc kết quả của người nhận trong hồ sơ đã rà soát. |
-| D1, D6, G5 · Bằng chứng còn thiếu | PARTIAL | [Checklist theo NFR, chủ trì và tiêu chí đóng](task-5-4-3-evidence.md). Task 2.1, 2.2 và 5.4 tiếp tục PARTIAL. |
+| D1, D6, G5 · Bằng chứng còn thiếu | PARTIAL | [Checklist theo NFR, chủ trì và tiêu chí đóng](task-5-4-3-evidence.md). Ngày 23/11, Task 2.1, 2.2 và 5.4 được ghi PARTIAL. Tái nghiệm thu ngày 29/11 cập nhật riêng Task 2.1/2.2 trong bảng trên. |
 
 ## Snapshot trước khi phát hành · bằng chứng lịch sử
 

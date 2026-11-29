@@ -1,5 +1,15 @@
 # Ma Trận Truy Vết Yêu Cầu (Requirements Traceability Matrix - RTM)
 
+### Task 2.1 và 2.2 · 29/11/2026
+
+| SRS → Use Case | Activity | Sequence | Code/API → Test |
+|---|---|---|---|
+| FR-01–06, FR-11 → UC-CORE-01 (kịch bản tích hợp) | [Unified](diagram/ActivityDiagram-Unified.svg) | [Unified](diagram/SequenceDiagram-Unified.svg) | [Menu, checkout, vé và lịch sử](../apps/web/src/app/menu/page.tsx) → [Chromium end-to-end](../scripts/e2e-mvp-acceptance.mjs) |
+| FR-04/05/07/09 → UC-04 | [Đặt hàng](diagram/ActivityDiagram.svg) | [TX1](diagram/SequenceDiagram.svg) | [POST /orders](../apps/api/src/orders/orders.service.ts) → [giá, topping, cộng số lượng](../apps/api/src/orders/orders.service.spec.ts), [HTTP và ownership](../apps/api/src/orders/orders.security.spec.ts) |
+| FR-06–09, FR-11 → UC-10 và xác nhận | [Thanh toán](diagram/ActivityDiagram-UC10.svg) | [TX2/OCC và TX3](diagram/SequenceDiagram-UC10.svg) | [POST /payments](../apps/api/src/payments/payments.service.ts) → [PostgreSQL/replay/refund](../apps/api/src/payments/payments.postgres.integration.spec.ts), [giỏ của đơn lịch sử](../apps/web/tests/review-fixes.test.tsx) |
+
+[Nguồn và ba bản xuất của từng sơ đồ, tiêu chí PDF §4.1–4.2](audits/task2-uml-acceptance.md) · [Đối chiếu từng FR với các lớp triển khai](audits/asm2-cross-layer-consistency.md). Các bảng theo sprint bên dưới là snapshot lịch sử.
+
 ### Nghiệm thu ASM2 ngày 23/11/2026
 
 [Đối chiếu hiện hành cho từng FR/NFR, use case, UML, frontend, API, schema và test](audits/asm2-cross-layer-consistency.md) · [Quyết định phạm vi C1–C4](audits/asm2-gap-register.md) · [Kết quả theo Task](audits/ASM2-FINAL-ACCEPTANCE-REPORT.md). Các bảng ghi ngày cũ bên dưới là lịch sử.

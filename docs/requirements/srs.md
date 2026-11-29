@@ -376,6 +376,6 @@ Bảng ánh xạ chuẩn hóa đồng bộ giữa Yêu cầu chức năng (FR), 
 
 Đã chọn BR-REFUND-OCC cho luồng UC-10: SUCCESS từ dịch vụ thanh toán, rollback TX2, lưu REFUND_PENDING trong TX3, hoàn tiền idempotent và kết thúc bằng Payment REFUNDED / Order CANCELLED. Chi tiết và tiêu chí nghiệm thu tại [UC-10 — BR-REFUND-OCC](./use-case-place-order.md#br-refund-occ--hoàn-tiền-mô-phỏng-sau-xung-đột-tồn-kho).
 
-GAP-01 vẫn ghi nhận phần triển khai backend còn thiếu. Quyết định này áp dụng cho xung đột OCC trước khi đơn đạt PAID; quy tắc hủy đơn đã PAID trong BR-REFUND-01 có phạm vi riêng.
+Đối chiếu ngày 29/11/2026 tại ead9ffa3 xác nhận backend đã triển khai bồi hoàn khi OCC xung đột trước PAID. BR-REFUND-01 về hủy một đơn đã PAID vẫn là đề xuất riêng. Các ghi nhận GAP-01/GAP-02 trước Sprint 2 ở trên là lịch sử. [Mã nguồn, kiểm thử và giới hạn của UC-10](../audits/asm2-cross-layer-consistency.md)
 
 GAP-03 thuộc FR-10 Should Have: chưa nghiệm thu phần Loyalty, không ngăn nghiệm thu phạm vi Must Have của Task 1.
