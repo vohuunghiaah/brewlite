@@ -34,7 +34,7 @@ else ([Sai JWT / DTO / khóa])
   stop
 endif
 |NestJS API + PostgreSQL|
-if (Đã có Payment với cùng\nIdempotency-Key?) then ([Có])
+if (Đã có Payment với cùng\nIdempotency-Key?\n) then ([Có])
   :Kiểm tra chủ giao dịch,\norderId, amount và method;
 else ([Không])
   :Khóa đơn, kiểm tra chủ, số tiền,\ntrạng thái và giao dịch đang chờ;\nCOMMIT Payment PENDING và merchantReference\nnếu đủ điều kiện;
