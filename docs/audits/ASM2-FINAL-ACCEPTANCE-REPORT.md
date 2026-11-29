@@ -11,7 +11,7 @@
 | 1.3 | PASS đặc tả | use-case-place-order.md và sơ đồ use-case, actor, trigger, điều kiện, main/alternative/exception, UC-04 tạo PENDING và UC-10 thanh toán. |
 | 2.1 | **PASS** | Ba Activity theo §4.1 có swimlane, decision/merge, nhánh thiếu đăng nhập, hết hàng và thanh toán thất bại. [Nguồn, render và ma trận theo tiêu chí](task2-uml-acceptance.md). |
 | 2.2 | **PASS** | Ba Sequence theo §4.2 thể hiện JWT/DTO, TX1, TX2/OCC và bồi hoàn TX3/TX4. UC-10 trả 409 khi vừa xung đột, 201 khi replay kết quả hoàn. [Đối chiếu SRS → UC → UML → code → test](asm2-cross-layer-consistency.md). |
-| 2.3 | PASS domain | Năm entity chính và hai lớp mở rộng theo PDF; đã xác nhận marker, nhãn quan hệ và bội số trong Google Chrome. [Biên bản đối chiếu bảy sơ đồ](task2-uml-acceptance.md). |
+| 2.3 | **PASS** | Project Leader chấp nhận nội dung Class Domain theo §4.3. Đã xác minh ký hiệu quan hệ và bội số trên Google Chrome. [Biên bản đối chiếu bảy sơ đồ](task2-uml-acceptance.md). |
 | 3.1 | PASS | Nest module + TypeORM, 4 migration, mock gateway, health, config, stdout; 7 ADR có lịch sử lựa chọn/trade-off. |
 | 3.2 | PASS sơ đồ | Deployment source/SVG cho LOCAL, CI và Lightsail. Caddy, GHCR, web/api/db, volume, network, port, env và log đều truy được tới cấu hình. |
 | 4.1 | PASS | Monorepo, PR, bảo vệ main, README/.env.example, backlog hai sprint, DoD, convention. Issues #1–5 đóng. |
@@ -22,6 +22,10 @@
 | 5.2 | PASS | DB rỗng, bốn migration, seed lặp lại giữ inventory, Jest/PostgreSQL/OCC, Chromium E2E, health khi dừng/khởi động lại DB. |
 | 5.3 | PASS cho release đã triển khai | GHCR digest, approved deploy, backup, migration, HTTPS smoke thành công; regression rollout trong CI. Khôi phục production thực tế cần quyền vận hành. |
 | 5.4 | PARTIAL | Public frontend/API/health hoạt động. GitHub Release và tag v1.0.0 PASS. Review/retro và ký nhận độc lập BLOCKED. Video/demo: **EXCLUDED BY USER — REQUIRED BY ORIGINAL ASSIGNMENT**. |
+
+## Nghiệm thu Task 2 · 30/11/2026
+
+Project Leader chốt phạm vi thiết kế ở bảy sơ đồ. Đã kiểm đủ 26 tệp nguồn và bản xuất tại phiên bản `29506fd8`. Kết quả nghiệm thu là **Task 2.1 PASS, Task 2.2 PASS, Task 2.3 PASS**. D6 và G5 tiếp tục OPEN. Task 5.4 và ASM2 tổng thể vẫn PARTIAL. [Danh mục và kết quả kiểm tra](task2-uml-acceptance.md) · [Checks của PR bàn giao](https://github.com/vohuunghiaah/brewlite/pull/48/checks)
 
 ## Tái nghiệm thu hai bộ sơ đồ · 29/11/2026
 
@@ -64,7 +68,7 @@ Lượt API thử trước dọn thiếu PostgreSQL nên có 30 test fail trong 
 | Baseline hồ sơ | PASS | [PR #46](https://github.com/vohuunghiaah/brewlite/pull/46) đưa main tới `775a439c05b07e1ba06cd9c062dc65f82f68df3b`. Diff từ tag gồm sáu tệp Markdown. Quality trên main đạt; job Lightsail bị skip trong lần push main và lần push tag. [Quality](https://github.com/vohuunghiaah/brewlite/actions/runs/45065617938) · [Delivery main](https://github.com/vohuunghiaah/brewlite/actions/runs/45065617848) · [Delivery tag](https://github.com/vohuunghiaah/brewlite/actions/runs/45066425863) |
 | D3 · Hiện trạng vận hành | PARTIAL | Lúc 04:29 ngày 23/11/2026 (UTC+7), GET HTTPS trên brewlite-swe.duckdns.org trả /menu 200 HTML, /api/products 200 với 15 sản phẩm, /api/health 200 với status=ok và database=up. GitHub ghi deployment production gần nhất là 7984521149 tại SHA phát hành. Digest ở thời điểm audit và luật firewall thực tế vẫn OPEN. |
 | D2 · Sự kiện sprint và bàn giao | BLOCKED | Hai sprint có backlog. [Mẫu review/retro](../handover/sprint-review-retrospective.md) và [phiếu clone độc lập](../handover/clean-clone-acceptance.md) còn trống. Chưa có biên bản hoặc kết quả của người nhận trong hồ sơ đã rà soát. |
-| D1, D6, G5 · Bằng chứng còn thiếu | PARTIAL | [Checklist theo NFR, chủ trì và tiêu chí đóng](task-5-4-3-evidence.md). Ngày 23/11, Task 2.1, 2.2 và 5.4 được ghi PARTIAL. Tái nghiệm thu ngày 29/11 cập nhật riêng Task 2.1/2.2 trong bảng trên. |
+| D1, D6, G5 · Bằng chứng còn thiếu | PARTIAL | [Checklist theo NFR, chủ trì và tiêu chí đóng](task-5-4-3-evidence.md). Ngày 23/11, Task 2.1, 2.2 và 5.4 được ghi PARTIAL. Kết quả bàn giao Task 2 ngày 30/11 được ghi ở bảng trên. |
 
 ## Snapshot trước khi phát hành · bằng chứng lịch sử
 

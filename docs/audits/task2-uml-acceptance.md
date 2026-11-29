@@ -2,7 +2,7 @@
 
 Căn cứ là bản gốc *BrewLite – Assignment 2, Requirements to Deployment*, VER 1.0, Trường Đại học Sài Gòn, trang in 3–4 và 6. SHA-256 của PDF đã đọc là `3e9f50f3e98ebe966e31ddac1173fdd8eb324facebd7b0782754efb988b7c0ec`. §3.3 xác định ranh giới use case, §4.1–4.2 quy định nội dung hai loại sơ đồ, §4.3 yêu cầu nhất quán với domain và §8 yêu cầu truy đến code và test. Baseline đối chiếu là [main sau PR #47](https://github.com/vohuunghiaah/brewlite/tree/ead9ffa329dfd4187ab68269c1fcdb5777d96832).
 
-## Sáu sơ đồ chính thức
+## Bảy sơ đồ chính thức
 
 Bắt đầu ở Level 1 để theo một đơn từ menu đến lịch sử. Khi cần giải thích quyết định trong một lần gọi API, mở cặp Level 2 của use case tương ứng. UC-CORE-01 kết hợp hai UC độc lập trong danh mục 13 use case.
 
@@ -14,8 +14,11 @@ Bắt đầu ở Level 1 để theo một đơn từ menu đến lịch sử. Kh
 | Sequence S4 | Level 2 · UC-04 | [PUML](../diagrams/2.2-Sequence-UC04.puml) | [SVG](../diagrams/2.2-Sequence-UC04.svg) | [PNG](../diagrams/2.2-Sequence-UC04.png) | [PDF](../diagrams/2.2-Sequence-UC04.pdf) |
 | Activity A10 | Level 2 · UC-10 | [PUML](../diagrams/2.1-Activity-UC10.puml) | [SVG](../diagrams/2.1-Activity-UC10.svg) | [PNG](../diagrams/2.1-Activity-UC10.png) | [PDF](../diagrams/2.1-Activity-UC10.pdf) |
 | Sequence S10 | Level 2 · UC-10 | [PUML](../diagrams/2.2-Sequence-UC10.puml) | [SVG](../diagrams/2.2-Sequence-UC10.svg) | [PNG](../diagrams/2.2-Sequence-UC10.png) | [PDF](../diagrams/2.2-Sequence-UC10.pdf) |
+| Class Domain | Task 2.3 · Mô hình miền | [MMD](../diagrams/2.3-Class-Domain.mmd) | [SVG](../diagrams/2.3-Class-Domain.svg) | — | — |
 
 ## Nghiệm thu cuối ngày 30/11/2026
+
+Project Leader chấp nhận nội dung cả bảy sơ đồ tại `29506fd8`. Đã kiểm đủ 26 tệp trong thư mục chung. Sáu nguồn PlantUML qua kiểm tra cú pháp và cho SVG trùng SHA-256 với bản đã duyệt khi kết xuất độc lập. Sáu PDF đều có một trang, đã kiểm tra trực quan và so với PNG tương ứng.
 
 | Task | Sơ đồ | Đối chiếu với đề, SRS và Use Case | Kết quả |
 |---|---|---|---|
@@ -40,7 +43,7 @@ Mã 201 áp dụng cho kết quả trả về bình thường của phương th�
 
 Đã kiểm cú pháp nguồn S10, xuất SVG, PNG và PDF vector một trang. Cả 100 nhãn SVG nằm trong khung. Đã đọc bản PDF sau khi raster hóa và so với PNG, gồm hai nhánh hoàn tiền, guard, mã HTTP và đường trả về UI.
 
-Đã kiểm 615 liên kết tương đối trong các tệp Markdown, gồm đường dẫn sau đổi tên và các anchor nội bộ. Tất cả đều phân giải thành công.
+Đợt bàn giao cuối kiểm tra liên kết trong cả 64 tệp Markdown được Git theo dõi. Có 482 cặp tài liệu nguồn–đích nội bộ khác nhau, gồm đường dẫn sơ đồ, ảnh và anchor. Tất cả đều phân giải đúng đường dẫn và kiểu chữ hoa/thường trong Git.
 
 Đã mở trực tiếp [SVG Class Domain](../diagrams/2.3-Class-Domain.svg) trong Google Chrome 158.0.8127.37. Đối chiếu ảnh hiển thị với nguồn Mermaid trên cả 13 quan hệ. Hai tam giác kế thừa trỏ về User, hình thoi đặc ở Order, hình thoi rỗng ở Menu và hai mũi tên phụ thuộc trỏ về enum. Đọc được đủ 11 nhãn quan hệ và 15 nhãn bội số.
 
@@ -82,7 +85,7 @@ Các liên kết trong cột bằng chứng mở đúng cặp PlantUML/SVG của
 | §4.2 Fragment alt thành công/thất bại | S1, S10 | [Nguồn][S1src] · [SVG][S1], SUCCESS, FAILED và kết quả chờ/bồi hoàn | [PaymentStatus][paymententity], [mock][mock] | PASS |
 | §4.2 Idempotency khi gửi lại | S1, S10 | [Nguồn][S1src] · [SVG][S1], POST lần hai, [đối chiếu owner/payload][S10] | FR-08, validateIdempotentMatch, unique key và merchantReference | PASS |
 | §4.2 Kết quả cuối cho người dùng | S1, S4, S10 | [Nguồn][S10src] · [SVG][S10], vé, từ chối, chờ hoặc thông báo bồi hoàn | FR-06/11, [UI][ui], [ca sử dụng đơn lịch sử][webtests] | PASS |
-| §4.2 Nguồn và bản kết xuất | Cả sáu | Bảng 24 tệp phía trên | Sáu nguồn đã qua kiểm tra cú pháp và kết xuất trực quan | PASS |
+| §4.2 Nguồn và bản kết xuất | Cả sáu | 24 tệp Activity và Sequence trong danh mục | Sáu nguồn đã qua kiểm tra cú pháp và kết xuất trực quan | PASS |
 | §3.3, §4.3, §8 Nhất quán và truy vết | Hai cấp | [UC-04][S4], [UC-10][S10], [Unified][S1] | [RTM](../traceability-matrix.md), [ma trận xuyên lớp](asm2-cross-layer-consistency.md), [class domain](../diagrams/2.3-Class-Domain.svg) | PASS |
 
 ## Phạm vi đã kiểm tra
@@ -91,7 +94,7 @@ PlantUML 1.2025.4 đã kiểm cú pháp (`-checkonly`) và render SVG (`-charset
 
 Các cuộc gọi HTTP hiển thị trong một lượt có phản hồi riêng. Đối soát nền xét Payment còn chờ sau lượt đó. GET trạng thái chỉ đọc. Hoàn tiền OCC dùng lại refundKey, hủy đơn sau khi xác nhận hoàn và ghi kết quả. Chi tiết mục tiêu như lịch retry bền vững riêng, mất ACK và toàn bộ tổ hợp lỗi DB thuộc [hồ sơ D6/G5](task-5-4-3-evidence.md). Người đọc có thể đối chiếu thiết kế cũ tại baseline ở trên.
 
-**Task 2.1 PASS · Task 2.2 PASS.** Commit sơ đồ e01a87aa đã qua bốn job của [Quality gates](https://github.com/vohuunghiaah/brewlite/actions/runs/46253023876). Bằng chứng này áp dụng cho UML và các phép thử được chạy trong workflow.
+**Task 2.1 PASS · Task 2.2 PASS · Task 2.3 PASS.** Commit sơ đồ e01a87aa đã qua bốn job của [Quality gates](https://github.com/vohuunghiaah/brewlite/actions/runs/46253023876). Bằng chứng này áp dụng cho UML và các phép thử được chạy trong workflow.
 
 D6 **OPEN** cho fault injection còn thiếu. G5 **OPEN** vì POST /orders chưa có idempotency bền vững. C1–C4 tiếp tục áp dụng. Barista, Promotion và Loyalty **DEFERRED**. GAP-03 đã chốt công thức đặc tả. Task 5.4 và ASM2 tổng thể **PARTIAL**. Kết quả CI gắn với từng phiên bản của [PR #48](https://github.com/vohuunghiaah/brewlite/pull/48/checks).
 

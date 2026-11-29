@@ -2,13 +2,15 @@
 
 ### Task 2 · 30/11/2026
 
+Project Leader đã nghiệm thu **2.1 PASS, 2.2 PASS, 2.3 PASS**. Sáu sơ đồ hành vi truy đến API và test trong bảng dưới. Class Domain truy FR-05–09 đến Order, OrderItem, Product và Payment. Promotion và LoyaltyTransaction thuộc FR-10, hiện DEFERRED. [Nguồn Class Domain](diagrams/2.3-Class-Domain.mmd) · [GAP register](audits/asm2-gap-register.md)
+
 | SRS → Use Case | Activity | Sequence | Code/API → Test |
 |---|---|---|---|
 | FR-01–06, FR-11 → UC-CORE-01 (kịch bản tích hợp) | [Unified](diagrams/2.1-Activity-Unified.svg) | [Unified](diagrams/2.2-Sequence-Unified.svg) | [Menu, checkout, vé và lịch sử](../apps/web/src/app/menu/page.tsx) → [Chromium end-to-end](../scripts/e2e-mvp-acceptance.mjs) |
 | FR-04/05/07/09 → UC-04 | [Đặt hàng](diagrams/2.1-Activity-UC04.svg) | [TX1](diagrams/2.2-Sequence-UC04.svg) | [POST /orders](../apps/api/src/orders/orders.service.ts) → [giá, topping, cộng số lượng](../apps/api/src/orders/orders.service.spec.ts), [HTTP và ownership](../apps/api/src/orders/orders.security.spec.ts) |
 | FR-06–09, FR-11 → UC-10 và xác nhận | [Thanh toán](diagrams/2.1-Activity-UC10.svg) | [Replay, TX2/OCC, TX3 và TX4](diagrams/2.2-Sequence-UC10.svg) | [POST /payments](../apps/api/src/payments/payments.service.ts) → [PostgreSQL/replay/refund](../apps/api/src/payments/payments.postgres.integration.spec.ts), [giỏ của đơn lịch sử](../apps/web/tests/review-fixes.test.tsx) |
 
-FR-08/09 trong UC-10 phân biệt 409 khi vừa xung đột OCC với 201 khi gửi lại khóa của giao dịch REFUND_PENDING hoặc REFUNDED. Trạng thái cuối cần TX4 ghi nhận thành công. [Controller](../apps/api/src/payments/payments.controller.ts) · [Enum OrderStatus và PaymentStatus trong mô hình miền](diagrams/2.3-Class-Domain.svg)
+FR-08/09 trong UC-10 phân biệt 409 khi vừa xung đột OCC với 201 khi gửi lại khóa của giao dịch REFUND_PENDING hoặc REFUNDED. Payment REFUNDED và Order CANCELLED được xác nhận sau COMMIT TX4. [Controller](../apps/api/src/payments/payments.controller.ts) · [Enum OrderStatus và PaymentStatus trong mô hình miền](diagrams/2.3-Class-Domain.svg)
 
 [Ma trận nghiệm thu bảy sơ đồ theo §4.1–4.3](audits/task2-uml-acceptance.md) · [Đối chiếu từng FR với các lớp triển khai](audits/asm2-cross-layer-consistency.md). Các bảng theo sprint bên dưới là snapshot lịch sử.
 

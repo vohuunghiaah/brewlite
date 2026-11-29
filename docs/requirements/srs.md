@@ -13,6 +13,8 @@
 
 **Quyết định Project Leader 23/11/2026.** C1: TX1 cấp ID số, TX2 thành công cấp mã nhận món. C2: FR-07 áp dụng cho thanh toán, thao tác Barista của FR-12 hoãn. C3: FR-10 hoãn, giữ Promotion/LoyaltyTransaction ở domain. C4: vé xác nhận trong trang menu, lịch sử qua #orders hoặc #history. Các kịch bản hoãn bên dưới là mục tiêu tương lai.
 
+Project Leader đã nghiệm thu thiết kế UML ngày 30/11/2026. Hai cặp Activity/Sequence chi tiết đặc tả UC-04 và UC-10, cặp Unified nối hai use case trong hành trình khách hàng. Class Domain thể hiện các lớp và trạng thái dùng chung. [Danh mục bảy sơ đồ đã duyệt](../audits/task2-uml-acceptance.md)
+
 ## 1. TỔNG QUAN HỆ THỐNG (SYSTEM OVERVIEW)
 
 ### 1.1 Mục đích tài liệu
@@ -144,7 +146,7 @@ Scenario: Tạo đơn hàng thành công từ giỏ hàng
 Scenario: Từ chối tạo đơn khi giỏ hàng trống hoặc sản phẩm hết hàng
   Given giỏ hàng của khách hàng đang rỗng hoặc sản phẩm có tồn kho bằng 0
   When khách hàng gửi yêu cầu tạo đơn
-  Then hệ thống chặn lại với mã lỗi HTTP 400 Bad Request hoặc HTTP 409 Conflict
+  Then API trả HTTP 400 Bad Request
   And không có bản ghi đơn hàng nào được tạo trong cơ sở dữ liệu
 ```
 
@@ -157,8 +159,8 @@ Scenario: Thanh toán mô phỏng thành công
   Given đơn hàng đang ở trạng thái PENDING với tổng tiền 48.000đ
   When khách hàng gửi yêu cầu thanh toán (POST /api/payments) với method MOMO
   Then Mock Payment Service phản hồi giao dịch được chấp thuận (SUCCESS)
-  And trạng thái đơn hàng được chuyển từ PENDING sang PAID
-  And hệ thống kích hoạt trừ tồn kho thành phẩm tương ứng và làm trống giỏ hàng
+  And TX2 kiểm tra OCC, trừ kho và COMMIT Payment SUCCESS cùng Order PAID
+  And UI hiển thị vé và xóa giỏ của đơn vừa tạo, giữ giỏ hiện tại nếu khách thanh toán đơn từ lịch sử
 
 Scenario: Thanh toán mô phỏng thất bại do lỗi thẻ hoặc từ chối
   Given đơn hàng đang ở trạng thái PENDING
@@ -190,7 +192,7 @@ Scenario: Gửi lại request thanh toán với cùng Idempotency-Key
   When client gửi lại request POST /api/payments với cùng header Idempotency-Key
   Then hệ thống phát hiện khóa đã tồn tại trong CSDL
   And trả về ngay kết quả giao dịch thành công trước đó (isDuplicate = true)
-  And không thực hiện trừ tồn kho lần hai và không cộng trùng lặp điểm
+  And hệ thống không thu tiền hoặc trừ tồn kho lần hai
 ```
 
 ### 4.9 Nghiệm thu FR-09: Kiểm soát tồn kho đồng thời (Concurrency Control)
@@ -374,7 +376,7 @@ Bảng ánh xạ chuẩn hóa đồng bộ giữa Yêu cầu chức năng (FR), 
 
 ## Bổ sung thiết kế hoàn tiền khi OCC xung đột
 
-Đã chọn BR-REFUND-OCC cho luồng UC-10: SUCCESS từ dịch vụ thanh toán, rollback TX2, lưu REFUND_PENDING trong TX3, hoàn tiền idempotent và kết thúc bằng Payment REFUNDED / Order CANCELLED. Chi tiết và tiêu chí nghiệm thu tại [UC-10 — BR-REFUND-OCC](./use-case-place-order.md#br-refund-occ--hoàn-tiền-mô-phỏng-sau-xung-đột-tồn-kho).
+Khi cổng trả SUCCESS nhưng OCC xung đột, TX2 rollback. TX3 ghi REFUND_PENDING và refundKey trước khi gọi hoàn tiền. Lượt thanh toán vừa xung đột trả 409. Khi khách gửi lại cùng khóa hợp lệ, REFUND_PENDING tiếp tục hoàn bằng refundKey đã lưu, còn REFUNDED trả kết quả đã ghi. Hai nhánh replay này trả 201. Hệ thống chỉ xác nhận Payment REFUNDED và Order CANCELLED sau COMMIT TX4. Chi tiết và tiêu chí nghiệm thu tại [UC-10 — BR-REFUND-OCC](./use-case-place-order.md#br-refund-occ--hoàn-tiền-mô-phỏng-sau-xung-đột-tồn-kho).
 
 Đối chiếu ngày 29/11/2026 tại ead9ffa3 xác nhận backend đã triển khai bồi hoàn khi OCC xung đột trước PAID. BR-REFUND-01 về hủy một đơn đã PAID vẫn là đề xuất riêng. Các ghi nhận GAP-01/GAP-02 trước Sprint 2 ở trên là lịch sử. [Mã nguồn, kiểm thử và giới hạn của UC-10](../audits/asm2-cross-layer-consistency.md)
 
