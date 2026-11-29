@@ -1,90 +1,64 @@
 @startuml
-title BrewLite — UC-04: Đặt hàng
-skinparam defaultFontName Arial
-skinparam defaultFontSize 16
 skinparam backgroundColor white
 skinparam shadowing false
-skinparam ActivityBackgroundColor white
-skinparam ActivityBorderColor #333333
-skinparam ActivityDiamondBackgroundColor white
-skinparam ActivityDiamondBorderColor #333333
-skinparam wrapWidth 315
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam titleFontSize 19
+skinparam ArrowColor #455963
+skinparam activity {
+  BackgroundColor #F3F6F6
+  BorderColor #536970
+  DiamondBackgroundColor white
+  DiamondBorderColor #536970
+  StartColor #354B54
+  EndColor #354B54
+}
+skinparam swimlaneBorderColor #BCC7C9
+skinparam swimlaneTitleBackgroundColor #E8EEEE
+skinparam swimlaneTitleFontStyle bold
+title UC-04  ·  Tạo đơn chờ thanh toán
 |Khách hàng|
 start
-:Xem giỏ hàng và xác nhận đặt hàng;
-|Frontend|
-:Kiểm tra giỏ hàng;
-if () then ([Giỏ không hợp lệ])
-:Hiển thị lỗi, giữ giỏ để điều chỉnh;
-stop
-else ([Giỏ hợp lệ])
+:Xác nhận giỏ hàng;
+|Next.js UI|
+if (Có phiên đăng nhập?) then (chưa)
+  :Mở đăng nhập và giữ giỏ;
+  if (Đăng nhập thành công?) then (có)
+    :Khôi phục bước checkout;
+  else (không)
+    :Hiển thị lỗi đăng nhập;
+    stop
+  endif
+else (có)
 endif
-if () then ([Chưa đăng nhập])
-:Giữ giỏ và mở màn hình đăng nhập;
-|Khách hàng|
-:Nhập tài khoản và mật khẩu;
-|Backend|
-:Xác thực tài khoản;
-if () then ([Xác thực thất bại])
-:Trả lỗi xác thực;
-|Frontend|
-:Nhận lỗi, hiển thị thông báo và giữ giỏ hàng;
-stop
-else ([Xác thực thành công])
+:Kiểm tra tên, điện thoại,\ngiỏ hàng và món khả dụng;
+if (Có thể gửi đơn?) then (có)
+  :Gửi POST /orders với JWT;
+else (không)
+  :Hiển thị lỗi để sửa;
+  stop
 endif
-|Frontend|
-:Trở lại checkout với JWT;
-else ([Đã đăng nhập])
+|NestJS API + PostgreSQL|
+:Kiểm tra JWT và CreateOrderDto;
+if (Yêu cầu hợp lệ?) then (có)
+  :BEGIN TX1 · Đọc sản phẩm;\ncộng số lượng theo productId;
+else (không)
+  :Trả 401 (JWT) hoặc 400 (DTO);
+  stop
 endif
-:Gửi POST /orders kèm JWT và giỏ hàng;
-|Backend|
-:Kiểm tra JWT và dữ liệu đầu vào;
-if () then ([Yêu cầu sai])
-:Trả lỗi 400 / 401;
-|Frontend|
-:Nhận lỗi, hiển thị thông báo và giữ giỏ;
-stop
-else ([Yêu cầu hợp lệ])
+if (Đủ hàng và cấu hình hợp lệ?) then (có)
+  :Tính giá từ DB, size và topping;\nghi Order PENDING + OrderItem;
+else (không)
+  :ROLLBACK TX1 · Hết hàng / tùy chọn sai (400)\nhoặc thiếu sản phẩm (404);
+  stop
 endif
-|Backend|
-:BEGIN TX1 — yêu cầu đọc giá và tồn kho;
-|PostgreSQL|
-:Đọc giá và tồn kho;
-|Backend|
-:Kiểm tra khả dụng và tính lại tổng tiền;
-if () then ([Thiếu hàng])
-:ROLLBACK TX1 và trả HTTP 400;
-|Frontend|
-:Nhận lỗi, hiển thị hết hàng và giữ giỏ;
-stop
-else ([Đủ hàng])
+if (Ghi thành công?) then (có)
+  :COMMIT TX1 · Trả 201,\nid số nguyên và totalAmount;
+else (lỗi ghi)
+  :ROLLBACK TX1 · Trả lỗi;
+  stop
 endif
-|Backend|
-:Yêu cầu tạo đơn trong TX1;
-|PostgreSQL|
-:Lưu Order và OrderItem ở PENDING;
-if () then ([Lỗi ghi đơn])
-:ROLLBACK TX1;
-|Backend|
-:Trả lỗi ghi đơn;
-|Frontend|
-:Nhận lỗi, hiển thị thông báo và giữ giỏ;
-stop
-else ([Đã lưu đơn])
-endif
-|PostgreSQL|
-:COMMIT TX1;
-|Backend|
-:Trả 201 Created với Order PENDING;
-|Frontend|
-if () then ([Mất phản hồi sau COMMIT])
-:Thông báo kết quả chưa xác định, giữ giỏ
-Không tự động gửi lại POST /orders
-GAP-05: tra cứu đơn của chính khách chỉ hỗ trợ khôi phục;
-stop
-else ([Nhận phản hồi])
-endif
-:Nhận id (số nguyên), totalAmount và PENDING;
-:Hiển thị tạo đơn thành công\nChưa thanh toán; chưa được pha chế;
+|Next.js UI|
+:Hiện đơn PENDING và giữ giỏ;
 stop
 @enduml

@@ -1,88 +1,66 @@
 @startuml
-' Task 2.2 - UC-04: tạo đơn PENDING độc lập.
-' Based on SRS v1.4.0, use-case-place-order.md and ActivityDiagram.puml.
-title BrewLite - UC-04: Đặt hàng
 hide footbox
+skinparam backgroundColor white
+skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 14
-skinparam shadowing false
-skinparam backgroundColor white
-skinparam sequenceMessageAlign center
-skinparam ParticipantPadding 25
-skinparam maxMessageSize 310
+skinparam titleFontSize 19
+skinparam sequence {
+  ArrowColor #455963
+  LifeLineBorderColor #78898D
+  LifeLineBackgroundColor #E8EEEE
+  ParticipantBackgroundColor #EFF4F4
+  ParticipantBorderColor #536970
+  GroupBorderColor #718387
+  GroupBackgroundColor #E8EEEE
+  DividerBackgroundColor #E8EEEE
+}
+title UC-04  ·  Tạo đơn chờ thanh toán
 actor "Khách hàng" as C
 boundary "Next.js UI" as UI
 control "NestJS API" as API
-database "Database\n(PostgreSQL)" as DB
-' Các break cấp ngoài kết thúc tương tác lỗi; activation đóng trên luồng bình thường.
-C -> UI: Xác nhận đặt hàng
-activate UI
-UI -> UI: Kiểm tra dữ liệu giỏ hàng
-break Giỏ hàng không hợp lệ
-  UI --> C: Hiển thị lỗi; giữ giỏ để điều chỉnh
-end
+database "PostgreSQL" as DB
+C -> UI: Xác nhận giỏ hàng
 opt Chưa đăng nhập
-  UI -> UI: Giữ giỏ hàng và mở màn hình đăng nhập
-  C -> UI: Nhập thông tin đăng nhập
+  UI --> C: Mở biểu mẫu đăng nhập
+  C -> UI: Gửi email và mật khẩu
   UI -> API: POST /auth/login
   activate API
-  API --> UI: JWT hoặc lỗi xác thực
+  API --> UI: 200 · accessToken, user / 401
   deactivate API
 end
-break Đã thử đăng nhập nhưng thất bại
-  UI --> C: Báo lỗi, giữ giỏ hàng; kết thúc UC-04
+break Đăng nhập thất bại hoặc dữ liệu checkout thiếu
+  UI --> C: Hiển thị lỗi và giữ giỏ
 end
-opt Đăng nhập thành công
-  UI --> C: Quay lại checkout với giỏ hàng đã lưu
+UI -> API: POST /orders · Bearer JWT\n{customerName, customerPhone, items}
+API -> API: JwtAuthGuard và ValidationPipe
+break JWT sai hoặc DTO sai
+  API --> UI: 401 hoặc 400
+  UI --> C: Hiển thị lỗi
 end
-UI -> API: POST /orders (giỏ hàng, JWT)
-activate API
-API -> API: Kiểm tra JWT và dữ liệu giỏ hàng
-break JWT thiếu / không hợp lệ / hết hạn hoặc dữ liệu sai
-  API --> UI: 401 / 400
-  UI --> C: Yêu cầu đăng nhập hoặc sửa giỏ hàng
+API -> DB: BEGIN TX1
+loop Từng dòng đến hết giỏ hoặc lỗi đầu tiên
+  API -> DB: Tìm Product theo productId
+  DB --> API: Giá gốc, stock, isAvailable hoặc rỗng
+  API -> API: Cộng số lượng theo món, kiểm tra kho,\nsize và topping, tính giá từng dòng
 end
-API -> DB: BEGIN TX1; lấy giá và tồn kho
-activate DB
-DB --> API: Thông tin đồ uống
-deactivate DB
-API -> API: Kiểm tra khả dụng; tính tổng tiền
-break Hết hàng hoặc không đủ số lượng
-  API -> DB: ROLLBACK TX1
-  API --> UI: 400 - Không đủ hàng
-  UI --> C: Yêu cầu điều chỉnh giỏ hàng
-end
-API -> DB: Lưu Order + OrderItem (PENDING)
-activate DB
-DB --> API: Kết quả ghi đơn
-deactivate DB
-alt Lưu đơn thành công
+alt Tất cả dòng hợp lệ và ghi được
+  API -> DB: Lưu Order PENDING + OrderItem (cascade)
   API -> DB: COMMIT TX1
-  activate DB
-  DB --> API: Xác nhận COMMIT; Order PENDING
-  deactivate DB
-  alt Client nhận được phản hồi
-    API --> UI: 201 Created - id (số nguyên), totalAmount, PENDING
-    UI --> C: Tạo đơn thành công; chưa thanh toán, chưa được pha chế
-  else Mất HTTP 201 sau COMMIT TX1 (GAP-05)
-    API ->x UI: 201 Created không đến được client
-    UI -> UI: Kết quả chưa xác định; giữ giỏ và thông tin phiên đặt đơn\nKhông tự động gửi lại POST /orders
-    UI --> C: Chưa nhận được kết quả; có thể tra cứu đơn của chính mình
-    note over C, UI #white
-      GAP-05: tra cứu có xác thực chỉ hỗ trợ khôi phục.
-      Chưa có cơ chế chống tạo đơn trùng bền vững.
-      Đơn PENDING đã COMMIT vẫn tồn tại.
-    end note
-  end
-else Lỗi lưu Order hoặc OrderItem trước COMMIT
+  DB --> API: Đơn đã lưu
+  API --> UI: 201 · {id, status, totalAmount, items, …}
+  UI --> C: Đơn chờ thanh toán, giữ giỏ
+else Thiếu món, hết hàng hoặc cấu hình sai
+  API -> DB: ROLLBACK TX1 khi phát hiện lỗi
+  API --> UI: 404 thiếu sản phẩm / 400 lỗi nghiệp vụ
+  UI --> C: Hiển thị lỗi tạo đơn
+else Lỗi ghi trước COMMIT
   API -> DB: ROLLBACK TX1
-  activate DB
-  DB --> API: Đã hủy các thay đổi trong TX1
-  deactivate DB
-  API --> UI: 500 - Không thể tạo đơn
-  UI -> UI: Dừng checkout; giữ giỏ và cho phép sửa hoặc thử lại
-  UI --> C: Báo lỗi tạo đơn
+  API --> UI: 500 · Lỗi tạo đơn
+  UI --> C: Báo lỗi và giữ giỏ
 end
-deactivate API
-deactivate UI
+note over API, DB
+  id là số nguyên. TX1 chỉ đọc tồn kho.
+  Mã nhận món được cấp trong UC-10.
+end note
 @enduml
