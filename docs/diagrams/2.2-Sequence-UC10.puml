@@ -26,7 +26,7 @@ opt Chọn từ lịch sử
   UI -> API: GET /orders/:id · JWT
   API --> UI: 200 · Đơn của khách
 end
-C -> UI: Chọn phương thức và xác nhận
+C -> UI: Chọn MOMO, VIETQR hoặc CARD và xác nhận
 UI -> API: POST /payments · JWT + Idempotency-Key\n{orderId, amount, method, pickupMethod, …}
 API -> API: Kiểm tra JWT, DTO và UUID v4
 break JWT, DTO hoặc định dạng khóa sai
@@ -39,22 +39,41 @@ break Khóa sai chủ / khác orderId, amount hoặc method
   API --> UI: 403 / 409
   UI --> C: Báo lỗi
 end
+break Cùng khóa · SUCCESS / FAILED / REFUNDED
+  API --> UI: 201 · Payment và Order đã lưu
+  UI --> C: Hiện vé, báo từ chối hoặc báo đã hoàn
+  note over API, DB: Không thu tiền hoặc trừ kho lần hai.
+end
+break Cùng khóa · REFUND_PENDING
+  API -> M: refund(merchantReference, refundKey đã lưu, amount)
+  M --> API: Kết quả hoàn tiền
+  alt SUCCESS
+    API -> DB: TX4 · Lưu REFUNDED và CANCELLED
+    DB --> API: COMMIT TX4 thành công
+    API --> UI: 201 · REFUNDED, đơn CANCELLED
+    UI --> C: Báo đã hoàn tiền và hủy đơn
+  else FAILED / PENDING
+    API --> UI: 201 · REFUND_PENDING
+    UI --> C: Báo đang chờ hoàn, giữ khóa
+  end
+end
 alt Khóa mới
-  API -> DB: Khóa đơn, kiểm tra chủ, trạng thái,\nsố tiền và giao dịch đang chờ
-  DB --> API: Cho phép hoặc từ chối
-else Cùng khóa, chủ và dữ liệu
-  note over API, DB
-    SUCCESS / FAILED / REFUNDED trả kết quả cũ.
-    REFUND_PENDING tiếp tục hoàn cùng refundKey.
-    PENDING dùng lại merchantReference.
-  end note
+  group TX1 của UC-10 · Khởi tạo giao dịch thanh toán
+    API -> DB: BEGIN · Khóa đơn, kiểm tra chủ và tra lại khóa
+    API -> DB: Kiểm tra trạng thái đơn, số tiền, thông tin nhận\nvà giao dịch khác của đơn
+    alt Đủ điều kiện tạo mới
+      API -> DB: Lưu Payment PENDING, khóa và merchantReference
+      DB --> API: COMMIT thành công
+    else Yêu cầu bị từ chối
+      API -> DB: ROLLBACK
+    end
+  end
+else Cùng khóa · PENDING
+  API -> API: Dùng lại merchantReference của lần thanh toán này
 end
-break Yêu cầu bị từ chối hoặc đã có kết quả để trả
-  API --> UI: 400/403/404/409 hoặc 201 · kết quả replay
-  UI --> C: Hiển thị lỗi hoặc kết quả hiện có
-end
-opt Chưa có Payment cho khóa này
-  API -> DB: COMMIT Payment PENDING + merchantReference
+break Yêu cầu tạo mới bị từ chối
+  API --> UI: 400 / 403 / 404 / 409 theo lỗi
+  UI --> C: Hiển thị lỗi từ API
 end
 API -> M: queryTransaction(merchantReference)
 M --> API: Kết quả đã lưu hoặc rỗng
@@ -67,19 +86,23 @@ end
 alt SUCCESS
   API -> DB: TX2 · Khóa đơn, đọc lại kết quả;\ntrừ kho nếu version khớp và stock đủ
   DB --> API: Kết quả OCC
-  alt Cập nhật thành công
+  alt OCC hợp lệ
     API -> DB: COMMIT TX2 · SUCCESS, PAID, orderCode
     API --> UI: 201 · success=true, order.orderCode
     UI --> C: Vé nhận món, giữ giỏ nếu trả đơn lịch sử
-  else Xung đột kho
+  else Xung đột OCC
     API -> DB: ROLLBACK TX2, rồi TX3 · COMMIT\nREFUND_PENDING + refundKey cố định
     API -> M: refund(merchantReference, refundKey, amount)
     M --> API: SUCCESS / FAILED / PENDING
-    opt Cổng xác nhận hoàn
-      API -> DB: TX4 · Ghi REFUNDED + CANCELLED
+    alt Hoàn SUCCESS
+      API -> DB: TX4 · Lưu REFUNDED và CANCELLED
+      DB --> API: COMMIT TX4 thành công
+      API --> UI: 409 · REFUNDED, đơn CANCELLED
+      UI --> C: Báo đã hoàn tiền và hủy đơn
+    else Hoàn FAILED / PENDING
+      API --> UI: 409 · REFUND_PENDING
+      UI --> C: Hiện thông báo xung đột từ API, giữ khóa
     end
-    API --> UI: 409 · REFUNDED / REFUND_PENDING
-    UI --> C: Báo đã hoàn hoặc hiển thị lỗi từ API
   end
 else FAILED
   API -> DB: Lưu FAILED + PAYMENT_FAILED

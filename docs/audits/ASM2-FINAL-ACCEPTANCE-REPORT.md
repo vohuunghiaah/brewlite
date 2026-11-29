@@ -1,4 +1,4 @@
-# BrewLite Assignment 2 · Nghiệm thu ngày 23/11/2026, cập nhật UML ngày 29/11/2026
+# BrewLite Assignment 2 · Nghiệm thu ngày 23/11/2026, cập nhật UML ngày 30/11/2026
 
 **PARTIAL.** Luồng đặt và thanh toán, migration, seed, kiểm thử Chromium/PostgreSQL, LOCAL cho Postman và HTTPS production đã có bằng chứng thực thi. Chưa thể ký nghiệm thu toàn bộ PDF v1.0 do thiếu biên bản review/retro, xác nhận người ngoài nhóm và bằng chứng NFR. Đã đọc toàn bộ bản gốc “Requirements to Deployment”, Đại học Sài Gòn. PDF §2 yêu cầu thứ tự tạo phẩm; lịch sử PR #12–43 thể hiện các lần hiệu chỉnh và bàn giao tuần tự, dù các nhánh prototype cũ đã có code trước đó.
 
@@ -10,8 +10,8 @@
 | 1.2 | PASS đặc tả | SRS có FR-01–13, NFR-01–07, MoSCoW, AC, overview source/SVG; C1–C4 đã duyệt. Kết quả thực thi NFR tách ở RTM. |
 | 1.3 | PASS đặc tả | use-case-place-order.md và sơ đồ use-case, actor, trigger, điều kiện, main/alternative/exception, UC-04 tạo PENDING và UC-10 thanh toán. |
 | 2.1 | **PASS** | Ba Activity theo §4.1 có swimlane, decision/merge, nhánh thiếu đăng nhập, hết hàng và thanh toán thất bại. [Nguồn, render và ma trận theo tiêu chí](task2-uml-acceptance.md). |
-| 2.2 | **PASS** | Ba Sequence theo §4.2 thể hiện JWT/DTO, TX1, TX2/OCC, thanh toán mô phỏng, replay, bồi hoàn và kết quả cho khách. [Đối chiếu SRS → UC → UML → code → test](asm2-cross-layer-consistency.md). |
-| 2.3 | PASS domain | Năm entity chính và hai lớp mở rộng theo PDF; source Mermaid và SVG có enum, multiplicity và phân biệt role/domain. |
+| 2.2 | **PASS** | Ba Sequence theo §4.2 thể hiện JWT/DTO, TX1, TX2/OCC và bồi hoàn TX3/TX4. UC-10 trả 409 khi vừa xung đột, 201 khi replay kết quả hoàn. [Đối chiếu SRS → UC → UML → code → test](asm2-cross-layer-consistency.md). |
+| 2.3 | PASS domain | Năm entity chính và hai lớp mở rộng theo PDF; đã xác nhận marker, nhãn quan hệ và bội số trong Google Chrome. [Biên bản đối chiếu bảy sơ đồ](task2-uml-acceptance.md). |
 | 3.1 | PASS | Nest module + TypeORM, 4 migration, mock gateway, health, config, stdout; 7 ADR có lịch sử lựa chọn/trade-off. |
 | 3.2 | PASS sơ đồ | Deployment source/SVG cho LOCAL, CI và Lightsail. Caddy, GHCR, web/api/db, volume, network, port, env và log đều truy được tới cấu hình. |
 | 4.1 | PASS | Monorepo, PR, bảo vệ main, README/.env.example, backlog hai sprint, DoD, convention. Issues #1–5 đóng. |

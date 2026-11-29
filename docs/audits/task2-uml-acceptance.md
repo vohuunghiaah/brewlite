@@ -1,4 +1,4 @@
-# Nghiệm thu UML đặt hàng và thanh toán · 29/11/2026
+# Nghiệm thu UML đặt hàng và thanh toán · 30/11/2026
 
 Căn cứ là bản gốc *BrewLite – Assignment 2, Requirements to Deployment*, VER 1.0, Trường Đại học Sài Gòn, trang in 3–4 và 6. SHA-256 của PDF đã đọc là `3e9f50f3e98ebe966e31ddac1173fdd8eb324facebd7b0782754efb988b7c0ec`. §3.3 xác định ranh giới use case, §4.1–4.2 quy định nội dung hai loại sơ đồ, §4.3 yêu cầu nhất quán với domain và §8 yêu cầu truy đến code và test. Baseline đối chiếu là [main sau PR #47](https://github.com/vohuunghiaah/brewlite/tree/ead9ffa329dfd4187ab68269c1fcdb5777d96832).
 
@@ -14,6 +14,35 @@ Bắt đầu ở Level 1 để theo một đơn từ menu đến lịch sử. Kh
 | Sequence S4 | Level 2 · UC-04 | [PUML](../diagrams/2.2-Sequence-UC04.puml) | [SVG](../diagrams/2.2-Sequence-UC04.svg) | [PNG](../diagrams/2.2-Sequence-UC04.png) | [PDF](../diagrams/2.2-Sequence-UC04.pdf) |
 | Activity A10 | Level 2 · UC-10 | [PUML](../diagrams/2.1-Activity-UC10.puml) | [SVG](../diagrams/2.1-Activity-UC10.svg) | [PNG](../diagrams/2.1-Activity-UC10.png) | [PDF](../diagrams/2.1-Activity-UC10.pdf) |
 | Sequence S10 | Level 2 · UC-10 | [PUML](../diagrams/2.2-Sequence-UC10.puml) | [SVG](../diagrams/2.2-Sequence-UC10.svg) | [PNG](../diagrams/2.2-Sequence-UC10.png) | [PDF](../diagrams/2.2-Sequence-UC10.pdf) |
+
+## Nghiệm thu cuối ngày 30/11/2026
+
+| Task | Sơ đồ | Đối chiếu với đề, SRS và Use Case | Kết quả |
+|---|---|---|---|
+| 2.1 | A1, A4, A10 | §4.1 và FR-04–09/11. Unified đi từ menu đến lịch sử. UC-04 kết thúc khi tạo đơn PENDING. UC-10 kết thúc theo kết quả thanh toán hoặc hoàn tiền. Các nhánh lỗi quay về UI. | Giữ PASS cho cả ba |
+| 2.2 | S1, S4 | §4.2. S1 giữ thứ tự gọi API qua năm lifeline. S4 thể hiện JWT, validation, TX1 tạo Order và OrderItem cùng kết quả 201 hoặc lỗi. | Giữ PASS cho cả hai |
+| 2.2 | S10 | §4.2 và UC-10 §2.2–2.4. Đã đối chiếu thứ tự thông điệp, trạng thái và HTTP bên dưới với A10, controller và service. | PASS sau hiệu chỉnh |
+| 2.3 | Class Domain | §4.3. Có User, Product, Order, OrderItem, Payment, Promotion, LoyaltyTransaction, thuộc tính, quan hệ, bội số và hai enum trạng thái. Promotion và LoyaltyTransaction mang nhãn DEFERRED theo phạm vi SRS. | Giữ PASS nội dung, PASS hiển thị |
+
+[Đặc tả SRS](../requirements/srs.md) · [Use Case và hợp đồng thanh toán][uc] · [Activity UC-10][A10] · [Sequence UC-10][S10] · [Nguồn lớp miền](../diagrams/2.3-Class-Domain.mmd)
+
+### Các điểm quyết định trong POST /payments
+
+| Điều kiện sau kiểm tra JWT, DTO, chủ sở hữu và dữ liệu của khóa | Xử lý trong Sequence UC-10 | Phản hồi |
+|---|---|---|
+| Cùng khóa, SUCCESS / FAILED / REFUNDED | Trả Payment và Order đã lưu. Kết thúc trước khi gọi cổng hoặc cập nhật kho. | 201 với kết quả đã lưu |
+| Cùng khóa, REFUND_PENDING | Gọi hoàn tiền bằng refundKey đã lưu. Nếu cổng xác nhận SUCCESS, TX4 ghi Payment REFUNDED và Order CANCELLED cùng nhau. Lượt này kết thúc tại nhánh hoàn tiền. | 201 REFUNDED sau COMMIT TX4, hoặc 201 REFUND_PENDING khi cổng trả FAILED/PENDING |
+| Cùng khóa, PENDING | Tra merchantReference của lần thanh toán đó. Chỉ gọi charge nếu cổng chưa có bản ghi. | Theo kết quả cổng và TX2 |
+| Khóa mới | Transaction khởi tạo của PaymentsService khóa Order, tra lại khóa, kiểm tra điều kiện, lưu Payment PENDING và merchantReference rồi COMMIT trước khi gọi cổng. Lỗi điều kiện dẫn đến ROLLBACK. | 400/403/404/409 theo lỗi, hoặc tiếp tục xử lý giao dịch |
+| Cổng trả SUCCESS, TX2 gặp xung đột OCC | ROLLBACK TX2. COMMIT TX3 ghi REFUND_PENDING và refundKey trước khi gọi hoàn tiền. Chỉ xác nhận REFUNDED và CANCELLED sau COMMIT TX4. | 409 cho lượt vừa xung đột, kể cả khi hoàn thành công |
+
+Mã 201 áp dụng cho kết quả trả về bình thường của phương thức POST trong NestJS. Khi vừa phát sinh xung đột kho, service ném `ConflictException`. Với 409 REFUND_PENDING, UI hiển thị thông điệp lỗi từ API. Giới hạn bằng chứng về lỗi COMMIT TX4 được ghi trong D6. [PaymentsController][pc] · [PaymentsService][pay] · [Next.js UI][ui] · [Phiếu đối chiếu implementation](task2-implementation-findings.md)
+
+Đã kiểm cú pháp nguồn S10, xuất SVG, PNG và PDF vector một trang. Cả 100 nhãn SVG nằm trong khung. Đã đọc bản PDF sau khi raster hóa và so với PNG, gồm hai nhánh hoàn tiền, guard, mã HTTP và đường trả về UI.
+
+Đã kiểm 615 liên kết tương đối trong các tệp Markdown, gồm đường dẫn sau đổi tên và các anchor nội bộ. Tất cả đều phân giải thành công.
+
+Đã mở trực tiếp [SVG Class Domain](../diagrams/2.3-Class-Domain.svg) trong Google Chrome 158.0.8127.37. Đối chiếu ảnh hiển thị với nguồn Mermaid trên cả 13 quan hệ. Hai tam giác kế thừa trỏ về User, hình thoi đặc ở Order, hình thoi rỗng ở Menu và hai mũi tên phụ thuộc trỏ về enum. Đọc được đủ 11 nhãn quan hệ và 15 nhãn bội số.
 
 ## Những điểm đã sửa
 
