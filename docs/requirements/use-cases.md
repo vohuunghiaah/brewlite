@@ -400,9 +400,9 @@ Hàm kiểm soát máy trạng thái `assertTransition(currentStatus: OrderStatu
 
 ### Sơ đồ tham chiếu sau khi tách Use Case
 
-- UC-04 tạo đơn PENDING: `ActivityDiagram.puml` (Sẽ hoàn thiện ở Task 2), `SequenceDiagram.puml` (Sẽ hoàn thiện ở Task 2).
-- UC-10 thanh toán độc lập: `ActivityDiagram-UC10.puml` (Sẽ hoàn thiện ở Task 2), `SequenceDiagram-UC10.puml` (Sẽ hoàn thiện ở Task 2).
-- Bản tổng hợp đã được hoàn thiện trước khi tách được bảo toàn để tra cứu lịch sử: `ActivityDiagram-Unified.puml` (Sẽ hoàn thiện ở Task 2), `ActivityDiagram-Unified.svg` (Sẽ hoàn thiện ở Task 2). Các bản này được bảo toàn trên nhánh `docs/separate-order-payment-usecases` (PR #16), chưa được nghiệm thu trong đợt Task 1 này.
+- UC-04 tạo đơn PENDING. [Activity](../diagrams/2.1-Activity-UC04.puml) · [Sequence](../diagrams/2.2-Sequence-UC04.puml)
+- UC-10 thanh toán độc lập. [Activity](../diagrams/2.1-Activity-UC10.puml) · [Sequence](../diagrams/2.2-Sequence-UC10.puml)
+- UC-CORE-01 tích hợp hai use case. [Activity](../diagrams/2.1-Activity-Unified.puml) · [Sequence](../diagrams/2.2-Sequence-Unified.puml). Bản lịch sử trước khi tách vẫn có trong [PR #16](https://github.com/vohuunghiaah/brewlite/pull/16).
 - UC-CORE-01 tiếp tục là kịch bản tích hợp tuần tự, không thêm Use Case thứ 14. Đơn PENDING chưa giữ kho và chưa đủ điều kiện pha chế; UC-10 phải kiểm tra lại tồn kho.
 
 GAP-03 thuộc FR-10 Should Have: tỷ lệ Loyalty vẫn chờ PO; không chặn nghiệm thu phạm vi Must Have của Task 1.

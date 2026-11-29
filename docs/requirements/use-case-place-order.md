@@ -279,8 +279,8 @@ Scenario: Xử lý khi thanh toán thất bại trong quy trình đặt hàng
 
 | Phạm vi | Activity | Sequence |
 |---|---|---|
-| Level 1 · UC-CORE-01 | [Menu đến lịch sử](../diagram/ActivityDiagram-Unified.svg) | [Tương tác xuyên lớp](../diagram/SequenceDiagram-Unified.svg) |
-| Level 2 · UC-04 | [Tạo đơn PENDING](../diagram/ActivityDiagram.svg) | [TX1](../diagram/SequenceDiagram.svg) |
-| Level 2 · UC-10 | [Thanh toán đơn đã tồn tại](../diagram/ActivityDiagram-UC10.svg) | [TX2/OCC và bồi hoàn](../diagram/SequenceDiagram-UC10.svg) |
+| Level 1 · UC-CORE-01 | [Menu đến lịch sử](../diagrams/2.1-Activity-Unified.svg) | [Tương tác xuyên lớp](../diagrams/2.2-Sequence-Unified.svg) |
+| Level 2 · UC-04 | [Tạo đơn PENDING](../diagrams/2.1-Activity-UC04.svg) | [TX1](../diagrams/2.2-Sequence-UC04.svg) |
+| Level 2 · UC-10 | [Thanh toán đơn đã tồn tại](../diagrams/2.1-Activity-UC10.svg) | [TX2/OCC và bồi hoàn](../diagrams/2.2-Sequence-UC10.svg) |
 
-[Ma trận tiêu chí và đủ bốn định dạng](../audits/task2-uml-acceptance.md) · [Mô hình lớp domain](../diagram/ClassDiagram-Conceptual.svg). GAP-03 đã chốt công thức. Loyalty tiếp tục DEFERRED.
+[Ma trận tiêu chí và đủ bốn định dạng](../audits/task2-uml-acceptance.md) · [Mô hình lớp domain](../diagrams/2.3-Class-Domain.svg). GAP-03 đã chốt công thức. Loyalty tiếp tục DEFERRED.

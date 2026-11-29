@@ -8,12 +8,12 @@ Bắt đầu ở Level 1 để theo một đơn từ menu đến lịch sử. Kh
 
 | Sơ đồ | Phạm vi | Nguồn | Phóng to | Ảnh | Bản in |
 |---|---|---|---|---|---|
-| Activity A1 | Level 1 · UC-CORE-01 | [PUML](../diagram/ActivityDiagram-Unified.puml) | [SVG](../diagram/ActivityDiagram-Unified.svg) | [PNG](../diagram/ActivityDiagram-Unified.png) | [PDF](../diagram/ActivityDiagram-Unified.pdf) |
-| Sequence S1 | Level 1 · UC-CORE-01 | [PUML](../diagram/SequenceDiagram-Unified.puml) | [SVG](../diagram/SequenceDiagram-Unified.svg) | [PNG](../diagram/SequenceDiagram-Unified.png) | [PDF](../diagram/SequenceDiagram-Unified.pdf) |
-| Activity A4 | Level 2 · UC-04 | [PUML](../diagram/ActivityDiagram.puml) | [SVG](../diagram/ActivityDiagram.svg) | [PNG](../diagram/ActivityDiagram.png) | [PDF](../diagram/ActivityDiagram.pdf) |
-| Sequence S4 | Level 2 · UC-04 | [PUML](../diagram/SequenceDiagram.puml) | [SVG](../diagram/SequenceDiagram.svg) | [PNG](../diagram/SequenceDiagram.png) | [PDF](../diagram/SequenceDiagram.pdf) |
-| Activity A10 | Level 2 · UC-10 | [PUML](../diagram/ActivityDiagram-UC10.puml) | [SVG](../diagram/ActivityDiagram-UC10.svg) | [PNG](../diagram/ActivityDiagram-UC10.png) | [PDF](../diagram/ActivityDiagram-UC10.pdf) |
-| Sequence S10 | Level 2 · UC-10 | [PUML](../diagram/SequenceDiagram-UC10.puml) | [SVG](../diagram/SequenceDiagram-UC10.svg) | [PNG](../diagram/SequenceDiagram-UC10.png) | [PDF](../diagram/SequenceDiagram-UC10.pdf) |
+| Activity A1 | Level 1 · UC-CORE-01 | [PUML](../diagrams/2.1-Activity-Unified.puml) | [SVG](../diagrams/2.1-Activity-Unified.svg) | [PNG](../diagrams/2.1-Activity-Unified.png) | [PDF](../diagrams/2.1-Activity-Unified.pdf) |
+| Sequence S1 | Level 1 · UC-CORE-01 | [PUML](../diagrams/2.2-Sequence-Unified.puml) | [SVG](../diagrams/2.2-Sequence-Unified.svg) | [PNG](../diagrams/2.2-Sequence-Unified.png) | [PDF](../diagrams/2.2-Sequence-Unified.pdf) |
+| Activity A4 | Level 2 · UC-04 | [PUML](../diagrams/2.1-Activity-UC04.puml) | [SVG](../diagrams/2.1-Activity-UC04.svg) | [PNG](../diagrams/2.1-Activity-UC04.png) | [PDF](../diagrams/2.1-Activity-UC04.pdf) |
+| Sequence S4 | Level 2 · UC-04 | [PUML](../diagrams/2.2-Sequence-UC04.puml) | [SVG](../diagrams/2.2-Sequence-UC04.svg) | [PNG](../diagrams/2.2-Sequence-UC04.png) | [PDF](../diagrams/2.2-Sequence-UC04.pdf) |
+| Activity A10 | Level 2 · UC-10 | [PUML](../diagrams/2.1-Activity-UC10.puml) | [SVG](../diagrams/2.1-Activity-UC10.svg) | [PNG](../diagrams/2.1-Activity-UC10.png) | [PDF](../diagrams/2.1-Activity-UC10.pdf) |
+| Sequence S10 | Level 2 · UC-10 | [PUML](../diagrams/2.2-Sequence-UC10.puml) | [SVG](../diagrams/2.2-Sequence-UC10.svg) | [PNG](../diagrams/2.2-Sequence-UC10.png) | [PDF](../diagrams/2.2-Sequence-UC10.pdf) |
 
 ## Những điểm đã sửa
 
@@ -54,7 +54,7 @@ Các liên kết trong cột bằng chứng mở đúng cặp PlantUML/SVG của
 | §4.2 Idempotency khi gửi lại | S1, S10 | [Nguồn][S1src] · [SVG][S1], POST lần hai, [đối chiếu owner/payload][S10] | FR-08, validateIdempotentMatch, unique key và merchantReference | PASS |
 | §4.2 Kết quả cuối cho người dùng | S1, S4, S10 | [Nguồn][S10src] · [SVG][S10], vé, từ chối, chờ hoặc thông báo bồi hoàn | FR-06/11, [UI][ui], [ca sử dụng đơn lịch sử][webtests] | PASS |
 | §4.2 Nguồn và bản kết xuất | Cả sáu | Bảng 24 tệp phía trên | Sáu nguồn đã qua kiểm tra cú pháp và kết xuất trực quan | PASS |
-| §3.3, §4.3, §8 Nhất quán và truy vết | Hai cấp | [UC-04][S4], [UC-10][S10], [Unified][S1] | [RTM](../traceability-matrix.md), [ma trận xuyên lớp](asm2-cross-layer-consistency.md), [class domain](../diagram/ClassDiagram-Conceptual.svg) | PASS |
+| §3.3, §4.3, §8 Nhất quán và truy vết | Hai cấp | [UC-04][S4], [UC-10][S10], [Unified][S1] | [RTM](../traceability-matrix.md), [ma trận xuyên lớp](asm2-cross-layer-consistency.md), [class domain](../diagrams/2.3-Class-Domain.svg) | PASS |
 
 ## Phạm vi đã kiểm tra
 
@@ -66,18 +66,18 @@ Các cuộc gọi HTTP hiển thị trong một lượt có phản hồi riêng.
 
 D6 **OPEN** cho fault injection còn thiếu. G5 **OPEN** vì POST /orders chưa có idempotency bền vững. C1–C4 tiếp tục áp dụng. Barista, Promotion và Loyalty **DEFERRED**. GAP-03 đã chốt công thức đặc tả. Task 5.4 và ASM2 tổng thể **PARTIAL**. Kết quả CI gắn với từng phiên bản của [PR #48](https://github.com/vohuunghiaah/brewlite/pull/48/checks).
 
-[A1]: ../diagram/ActivityDiagram-Unified.svg
-[A1src]: ../diagram/ActivityDiagram-Unified.puml
-[S1]: ../diagram/SequenceDiagram-Unified.svg
-[S1src]: ../diagram/SequenceDiagram-Unified.puml
-[A4]: ../diagram/ActivityDiagram.svg
-[A4src]: ../diagram/ActivityDiagram.puml
-[S4]: ../diagram/SequenceDiagram.svg
-[S4src]: ../diagram/SequenceDiagram.puml
-[A10]: ../diagram/ActivityDiagram-UC10.svg
-[A10src]: ../diagram/ActivityDiagram-UC10.puml
-[S10]: ../diagram/SequenceDiagram-UC10.svg
-[S10src]: ../diagram/SequenceDiagram-UC10.puml
+[A1]: ../diagrams/2.1-Activity-Unified.svg
+[A1src]: ../diagrams/2.1-Activity-Unified.puml
+[S1]: ../diagrams/2.2-Sequence-Unified.svg
+[S1src]: ../diagrams/2.2-Sequence-Unified.puml
+[A4]: ../diagrams/2.1-Activity-UC04.svg
+[A4src]: ../diagrams/2.1-Activity-UC04.puml
+[S4]: ../diagrams/2.2-Sequence-UC04.svg
+[S4src]: ../diagrams/2.2-Sequence-UC04.puml
+[A10]: ../diagrams/2.1-Activity-UC10.svg
+[A10src]: ../diagrams/2.1-Activity-UC10.puml
+[S10]: ../diagrams/2.2-Sequence-UC10.svg
+[S10src]: ../diagrams/2.2-Sequence-UC10.puml
 [ui]: ../../apps/web/src/app/menu/page.tsx
 [uc]: ../requirements/use-case-place-order.md
 [oc]: ../../apps/api/src/orders/orders.controller.ts

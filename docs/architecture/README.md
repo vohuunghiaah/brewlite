@@ -45,7 +45,7 @@ Hệ thống **BrewLite** được thiết kế nhằm đáp ứng nhu cầu đ�
 
 Tài liệu này là thành quả của **Task 3 (Thiết kế Kiến trúc Hệ thống)** trong khuôn khổ Assignment 2 môn Công nghệ Phần mềm, kế thừa trực tiếp các kết quả đã được nghiệm thu chính thức:
 - **Task 1 (Yêu cầu Phần mềm):** SRS v1.4.0, Ma trận truy vết yêu cầu RTM v2.5.0.
-- **Task 2 (Phân tích & Thiết kế UML - PASS):** Hệ thống 14 tệp sơ đồ chính thức trong `docs/diagram/` (Activity, Sequence, Domain Class Diagram).
+- **Task 2 (Phân tích & Thiết kế UML - PASS):** Bảy sơ đồ UML trong `docs/diagrams/` (Activity, Sequence, Domain Class Diagram).
 - **Báo cáo kiểm toán kỹ thuật:** [GAP-01 đến GAP-05 & So sánh ORM](../audits/task2-to-task3-gap-audit.md).
 
 Mục tiêu cốt lõi của kiến trúc là đảm bảo:
@@ -362,7 +362,7 @@ java -jar <plantuml.jar> -charset UTF-8 -tsvg docs/architecture/DeploymentDiagra
 git diff --check
 ```
 
-Nếu xuất PNG kiểm tra trực quan, đặt `PLANTUML_LIMIT_SIZE=10000` để không cắt hình rộng ở giới hạn mặc định 4096 px. Kiểm tra XML SVG, mở bản render để đọc labels/communication paths và đối chiếu trạng thái với bảng trên. Khi đưa vào PDF, dùng trang landscape riêng đủ lớn hoặc chia vùng Local/CI/Production thành các hình phóng to có cùng legend; không ép sơ đồ toàn cảnh thành một hình nhỏ trong trang văn bản. Xác minh thay đổi chỉ thuộc tài liệu, không chạm `apps/`, 14 tệp `docs/diagram/` hoặc Docker Compose. CI của PR kiểm tra lint/test/build, không kiểm thử production.
+Nếu xuất PNG kiểm tra trực quan, đặt `PLANTUML_LIMIT_SIZE=10000` để không cắt hình rộng ở giới hạn mặc định 4096 px. Kiểm tra XML SVG, mở bản render để đọc labels/communication paths và đối chiếu trạng thái với bảng trên. Khi đưa vào PDF, dùng trang landscape riêng đủ lớn hoặc chia vùng Local/CI/Production thành các hình phóng to có cùng legend; không ép sơ đồ toàn cảnh thành một hình nhỏ trong trang văn bản. Xác minh thay đổi chỉ thuộc tài liệu, không chạm `apps/`, các tệp UML Task 2 trong `docs/diagrams/` hoặc Docker Compose. CI của PR kiểm tra lint/test/build, không kiểm thử production.
 
 ---
 
@@ -386,13 +386,13 @@ Toàn bộ các quyết định công nghệ và kiến trúc then chốt của 
 | Thành Phần Kiến Trúc | Quyết Định ADR | Sơ Đồ Thiết Kế Liên Quan | Vị Trí Mã Nguồn / Cấu Hình | Trạng Thái Triển Khai | Bằng Chứng Kiểm Chứng |
 |---|:---:|:---:|---|:---:|---|
 | **Frontend Web App** | - | [DeploymentDiagram.svg](DeploymentDiagram.svg) | `apps/web/` | **Implemented** | Next.js 16 build pass, giao diện Menu UI hoạt động |
-| **Backend Modular Monolith** | [ADR-001](adr/adr/001-modular-monolith.md) | [ClassDiagram-Conceptual.mmd](../diagram/ClassDiagram-Conceptual.mmd) | `apps/api/src/app.module.ts` | **Implemented** | NestJS 12 build pass, nạp các module độc lập |
+| **Backend Modular Monolith** | [ADR-001](adr/adr/001-modular-monolith.md) | [2.3-Class-Domain.mmd](../diagrams/2.3-Class-Domain.mmd) | `apps/api/src/app.module.ts` | **Implemented** | NestJS 12 build pass, nạp các module độc lập |
 | **Cơ Sở Dữ Liệu PostgreSQL** | [ADR-002](adr/adr/002-postgresql-migration.md) | [DeploymentDiagram.svg](DeploymentDiagram.svg) | `docker-compose.yml` (`db`) | **Implemented** | PostgreSQL 16 container khởi chạy thành công qua Docker |
 | **Schema Migration Mechanism** | [ADR-002](adr/adr/002-postgresql-migration.md)<br>[ADR-006](adr/adr/006-orm-migration-prisma.md) | - | `apps/api/src/app.module.ts`<br>*(Feature: `prisma/migrations`)* | **Partially Implemented** | `main` dùng `synchronize: true`; feature dùng `prisma migrate` |
-| **Xác Thực Người Dùng (JWT & Bcrypt)** | [ADR-001](adr/adr/001-modular-monolith.md) | [SequenceDiagram.puml](../diagram/SequenceDiagram.puml) | *(Feature: `apps/api/src/auth/`)* | **Design Verified** / Feature Implemented | Ca kiểm thử `auth.service.spec.ts` pass 100% trên feature |
-| **Quản Lý Đơn Hàng (State Machine)** | [ADR-001](adr/adr/001-modular-monolith.md) | [ActivityDiagram.puml](../diagram/ActivityDiagram.puml) | `apps/api/src/orders/` | **Partially Implemented** | `main` tạo đơn PENDING; State Machine đầy đủ trên feature |
-| **Dịch Vụ Thanh Toán Mô Phỏng** | [ADR-003](adr/adr/003-mock-payment.md) | [ActivityDiagram-UC10.puml](../diagram/ActivityDiagram-UC10.puml)<br>[SequenceDiagram-UC10.puml](../diagram/SequenceDiagram-UC10.puml) | *(Feature: `apps/api/src/payments/`)* | **Design Verified** / Feature Implemented | Luồng thanh toán ví/thẻ và OCC đã nghiệm thu Task 2 |
-| **Kiểm Soát Tồn Kho Đồng Thời (OCC)** | [ADR-003](adr/adr/003-mock-payment.md) | [SequenceDiagram-UC10.puml](../diagram/SequenceDiagram-UC10.puml) | *(Feature: `payments.service.ts`)* | **Design Verified** / Feature Implemented | Concurrency race condition test pass trên PR #9 |
+| **Xác Thực Người Dùng (JWT & Bcrypt)** | [ADR-001](adr/adr/001-modular-monolith.md) | [2.2-Sequence-UC04.puml](../diagrams/2.2-Sequence-UC04.puml) | *(Feature: `apps/api/src/auth/`)* | **Design Verified** / Feature Implemented | Ca kiểm thử `auth.service.spec.ts` pass 100% trên feature |
+| **Quản Lý Đơn Hàng (State Machine)** | [ADR-001](adr/adr/001-modular-monolith.md) | [2.1-Activity-UC04.puml](../diagrams/2.1-Activity-UC04.puml) | `apps/api/src/orders/` | **Partially Implemented** | `main` tạo đơn PENDING; State Machine đầy đủ trên feature |
+| **Dịch Vụ Thanh Toán Mô Phỏng** | [ADR-003](adr/adr/003-mock-payment.md) | [2.1-Activity-UC10.puml](../diagrams/2.1-Activity-UC10.puml)<br>[2.2-Sequence-UC10.puml](../diagrams/2.2-Sequence-UC10.puml) | *(Feature: `apps/api/src/payments/`)* | **Design Verified** / Feature Implemented | Luồng thanh toán ví/thẻ và OCC đã nghiệm thu Task 2 |
+| **Kiểm Soát Tồn Kho Đồng Thời (OCC)** | [ADR-003](adr/adr/003-mock-payment.md) | [2.2-Sequence-UC10.puml](../diagrams/2.2-Sequence-UC10.puml) | *(Feature: `payments.service.ts`)* | **Design Verified** / Feature Implemented | Concurrency race condition test pass trên PR #9 |
 | **Endpoint Health Check (`GET /health`)** | [ADR-004](adr/adr/004-logging-healthcheck.md) | [DeploymentDiagram.svg](DeploymentDiagram.svg) | *(Feature: `apps/api/src/health/`)* | **Design Verified** / Feature Partially Implemented | Chưa có trên `main`; feature trả `connected` (lệch SRS `up`, cần chuẩn hóa ở Task 5); smoke test pass |
 | **Quản Lý Cấu Hình (Env Vars)** | [ADR-005](adr/adr/005-configuration-management.md) | [DeploymentDiagram.svg](DeploymentDiagram.svg) | `.env.example`, `apps/api/src/app.module.ts` | **Implemented** | `@nestjs/config` nạp biến môi trường thành công |
 | **Containerization (Docker Compose)** | [ADR-001](adr/adr/001-modular-monolith.md) | [DeploymentDiagram.svg](DeploymentDiagram.svg) | `docker-compose.yml`, `Dockerfile` | **Implemented** | `docker compose up` khởi chạy 3 container thành công |

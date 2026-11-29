@@ -2,7 +2,7 @@
 
 Ứng dụng đặt đồ uống dùng Next.js, NestJS và PostgreSQL 16. Khách xem menu, chọn size/topping và quản lý giỏ hàng. Tạo đơn và thanh toán yêu cầu đăng nhập. Nghiệm thu ASM2 hiện ở mức **PARTIAL**. [Báo cáo Task 1–5](docs/audits/ASM2-FINAL-ACCEPTANCE-REPORT.md) · [GAP và quyết định C1–C4](docs/audits/asm2-gap-register.md)
 
-[Sáu sơ đồ đặt hàng và thanh toán, bản trình chiếu và ma trận nghiệm thu Task 2.1–2.2](docs/audits/task2-uml-acceptance.md)
+[Thư mục UML Task 2](docs/diagrams/) · [Sáu sơ đồ đặt hàng và thanh toán, bản trình chiếu và ma trận nghiệm thu Task 2.1–2.2](docs/audits/task2-uml-acceptance.md)
 
 ## Chạy LOCAL và Postman
 

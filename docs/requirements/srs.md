@@ -149,7 +149,7 @@ Scenario: Từ chối tạo đơn khi giỏ hàng trống hoặc sản phẩm h�
 ```
 
 > [!NOTE]
-> **Nghiệm thu FR-05 và UC-04:** Tạo Order/OrderItem, COMMIT TX1 và trả 201/PENDING hoàn tất UC-04. Khách hàng kích hoạt UC-10 độc lập để thanh toán đơn đã có. Đơn PENDING chưa được pha chế; UC-04 không trừ hoặc giữ kho, UC-10 kiểm tra lại tồn kho bằng OCC (xem [use-case-place-order.md](./use-case-place-order.md)).
+> **Nghiệm thu FR-05 và UC-04:** Tạo Order/OrderItem, COMMIT TX1 và trả 201/PENDING hoàn tất UC-04. Khách hàng kích hoạt UC-10 độc lập để thanh toán đơn đã có. Đơn PENDING chưa được pha chế; UC-04 không trừ hoặc giữ kho, UC-10 kiểm tra lại tồn kho bằng OCC (xem [đặc tả use case](./use-case-place-order.md) và [Activity UC-10](../diagrams/2.1-Activity-UC10.svg)).
 
 ### 4.6 Nghiệm thu FR-06: Thanh toán mô phỏng
 ```gherkin
