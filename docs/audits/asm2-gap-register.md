@@ -1,4 +1,4 @@
-# GAP và quyết định · 23/11/2026
+# GAP và quyết định · 23/11/2026, cập nhật nghiệm thu UML ngày 30/11/2026
 
 | ID | Loại / mức | Yêu cầu, phát hiện và bằng chứng | Trạng thái / quyết định |
 |---|---|---|---|
@@ -18,5 +18,9 @@
 | D5 | D / vừa | §7.4 video/live demo. | EXCLUDED BY USER — REQUIRED BY ORIGINAL ASSIGNMENT. Chỉ giảng viên có thể miễn yêu cầu gốc. |
 | G5 | B / vừa | POST /orders thiếu idempotency. Sau COMMIT TX1 nhưng mất 201, client cần tra lịch sử trước khi tạo lại. | OPEN giới hạn đã ghi trong SRS GAP-05; PDF bắt buộc idempotency ở thanh toán. |
 | D6 | D / vừa | Giao thức phục hồi chi tiết có nhiều nhánh mất ACK/COMMIT; chưa có fault injection cho từng nhánh. | OPEN. QA/Backend đối chiếu từng điểm lỗi với trạng thái DB và cổng thanh toán theo [kế hoạch D6/G5](task-5-4-3-evidence.md). PostgreSQL concurrency và restart đã kiểm thử. |
+
+**Nghiệm thu ngày 30/11/2026.** Project Leader chấp nhận bảy sơ đồ theo §4.1–4.3. Task 2.1, 2.2 và 2.3 đều PASS. D6 và G5 tiếp tục OPEN để theo dõi bằng chứng phục hồi và retry tạo đơn. Hai mục này nằm ngoài điều kiện nghiệm thu thiết kế UML. [Biên bản nghiệm thu Task 2](task2-uml-acceptance.md)
+
+**Quyết định phạm vi ngày 29/11/2026.** Tái nghiệm thu Task 2.1–2.2 theo §4.1–4.2 và mức khớp với implementation. D6 theo dõi bằng chứng phục hồi nâng cao. G5 theo dõi nguy cơ tạo hai đơn khi gửi lại POST /orders. Cả hai tiếp tục OPEN. Quyết định C1–C4, trạng thái GAP-03 và phạm vi hoãn giữ nguyên. [Ma trận tiêu chí UML](task2-uml-acceptance.md) · [Quan sát cần Project Leader xem xét](task2-implementation-findings.md)
 
 Phê duyệt riêng từ Project Leader cho 34 remote branch dòng Candidate trong baseline và sáu container rehearsal/PR38. Đã xóa đúng danh sách. Giữ toàn bộ local branch, image và volume cũ.

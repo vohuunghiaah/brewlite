@@ -39,10 +39,10 @@ docs/
 │   ├── product-backlog.md         # Danh mục Product Backlog (BL-00 -> BL-04)
 │   ├── sprint-1.md                # Kế hoạch Sprint 1 (Nền tảng kỹ thuật)
 │   └── sprint-2.md                # Kế hoạch Sprint 2 (Ứng dụng & Tích hợp)
-├── diagram/                       # Task 2: 14 tệp sơ đồ UML chính thức đã nghiệm thu (7 cặp nguồn + SVG)
-│   ├── ActivityDiagram*.puml/.svg # Sơ đồ Hoạt động (UC-04, UC-10, Hợp nhất)
-│   ├── ClassDiagram*.mmd/.svg     # Sơ đồ Lớp miền Khái niệm (Mermaid MMD + SVG)
-│   └── SequenceDiagram*.puml/.svg # Sơ đồ Tuần tự (UC-04, UC-10, Hợp nhất)
+├── diagrams/                       # Task 2: 7 sơ đồ, 26 tệp nguồn và bản xuất
+│   ├── 2.1-Activity-*.{puml,svg,png,pdf} # Sơ đồ Hoạt động (UC-04, UC-10, Hợp nhất)
+│   ├── 2.3-Class-Domain.{mmd,svg}     # Sơ đồ Lớp miền Khái niệm (Mermaid MMD + SVG)
+│   └── 2.2-Sequence-*.{puml,svg,png,pdf} # Sơ đồ Tuần tự (UC-04, UC-10, Hợp nhất)
 ├── requirements/                  # Task 1: Đặc tả Yêu cầu Phần mềm & Use Cases
 │   ├── context-and-scope.md       # Bối cảnh và Phạm vi Hệ thống
 │   ├── srs.md                     # Đặc tả Yêu cầu Phần mềm (SRS v1.4.0)
@@ -69,10 +69,12 @@ docs/
 
 ## 2. Ma Trận Kiểm Kê & Kiểm Soát Tạo Phẩm (Document Inventory Matrix)
 
+**Cập nhật 29/11/2026.** Level 1 gồm hai sơ đồ Unified. Level 2 gồm hai cặp UC-04 và UC-10. Mỗi sơ đồ có bốn định dạng. Bảng đếm và lịch sử PR bên dưới ghi nhận các mốc trước đợt tái nghiệm thu. [Danh mục hiện hành và liên kết 24 tệp](audits/task2-uml-acceptance.md)
+
 ### Nguyên tắc và Quy tắc Đếm Tạo Phẩm (Counting Rules):
 1. **Theo Mã Định Danh Tạo Phẩm (Document ID — 38 tạo phẩm):**
    - Mỗi dòng trong bảng dưới đây tương ứng với đúng một mã định danh tạo phẩm duy nhất (`Document ID`).
-   - Mỗi sơ đồ bao gồm một cặp tệp (1 tệp mã nguồn `.puml` hoặc `.mmd` và 1 tệp kết xuất `.svg` đồng bộ 100%) được quản lý thống nhất dưới một mã `Document ID` duy nhất (ví dụ: `UML-ACT-01` đại diện cho cặp `ActivityDiagram.puml` và `ActivityDiagram.svg`).
+   - Mỗi sơ đồ bao gồm một cặp tệp (1 tệp mã nguồn `.puml` hoặc `.mmd` và 1 tệp kết xuất `.svg` đồng bộ 100%) được quản lý thống nhất dưới một mã `Document ID` duy nhất (ví dụ: `UML-ACT-01` đại diện cho cặp `2.1-Activity-UC04.puml` và `2.1-Activity-UC04.svg`).
    - Bảng kiểm kê gồm **38 tạo phẩm có mã quản trị** (Task 1: 7 tạo phẩm; Task 2: 7 tạo phẩm sơ đồ; Task 3: 10 tạo phẩm kiến trúc; Kiểm toán & RTM: 2 tạo phẩm; Task 4: 11 tạo phẩm quy trình, CI và backlog; Task 5.1: 1 tạo phẩm đặc tả UI `UI-SPEC-01`).
 2. **Theo Tệp Vật Lý Được Quản Lý Trong Git (Physical Files — 48 tệp):**
    - **28 tệp Markdown (`.md`):** Đặc tả yêu cầu, use cases, kiến trúc, ADRs, báo cáo kiểm toán, RTM, quy trình, CI verification, backlog và đặc tả giao diện UI.
@@ -90,13 +92,13 @@ docs/
 | **REQ-UCD-01** | Sơ đồ Use Case Tổng quan | Task 1.2 | [requirements/use-case-overview.puml](requirements/use-case-overview.puml) | [requirements/use-case-overview.svg](requirements/use-case-overview.svg) | Accepted | PR [#14](https://github.com/vohuunghiaah/brewlite/pull/14), PR [#17](https://github.com/vohuunghiaah/brewlite/pull/17) (`bc499a86`) | 13 Use Cases, 4 Actors |
 | **REQ-UCD-02** | Sơ đồ Phân rã UC-04 & UC-10 | Task 1.3 | [requirements/use-case-place-order.puml](requirements/use-case-place-order.puml) | [requirements/use-case-place-order.svg](requirements/use-case-place-order.svg) | Accepted | PR [#14](https://github.com/vohuunghiaah/brewlite/pull/14), PR [#17](https://github.com/vohuunghiaah/brewlite/pull/17) (`bc499a86`) | Ranh giới độc lập UC-04 và UC-10 |
 | **REQ-AUD-01** | Báo cáo Kiểm toán Nghiệm thu Task 1 | Task 1 | [requirements/task1-final-audit.md](requirements/task1-final-audit.md) | N/A | Final / PASS | PR [#17](https://github.com/vohuunghiaah/brewlite/pull/17) (`bc499a86`) | Kiểm toán toàn diện Task 1.1 -> 1.3 |
-| **UML-ACT-01** | Activity Diagram Tạo đơn UC-04 | Task 2.1 | [diagram/ActivityDiagram.puml](diagram/ActivityDiagram.puml) | [diagram/ActivityDiagram.svg](diagram/ActivityDiagram.svg) | Design Verified | PR [#15](https://github.com/vohuunghiaah/brewlite/pull/15), PR [#19](https://github.com/vohuunghiaah/brewlite/pull/19) (`acb9a5ea`) | `FR-05`, `UC-04`, Giao dịch TX1 (`PENDING`) |
-| **UML-ACT-02** | Activity Diagram Thanh toán UC-10 | Task 2.1 | [diagram/ActivityDiagram-UC10.puml](diagram/ActivityDiagram-UC10.puml) | [diagram/ActivityDiagram-UC10.svg](diagram/ActivityDiagram-UC10.svg) | Design Verified | PR [#19](https://github.com/vohuunghiaah/brewlite/pull/19) (`acb9a5ea`) | `FR-06`, `FR-08`, `FR-09`, `UC-10`, TX2 (`PAID`) |
-| **UML-ACT-03** | Activity Diagram Hợp nhất | Task 2.1 | [diagram/ActivityDiagram-Unified.puml](diagram/ActivityDiagram-Unified.puml) | [diagram/ActivityDiagram-Unified.svg](diagram/ActivityDiagram-Unified.svg) | Design Verified | PR [#19](https://github.com/vohuunghiaah/brewlite/pull/19) (`acb9a5ea`) | Toàn trình luồng đặt và thanh toán |
-| **UML-SEQ-01** | Sequence Diagram Tạo đơn UC-04 | Task 2.2 | [diagram/SequenceDiagram.puml](diagram/SequenceDiagram.puml) | [diagram/SequenceDiagram.svg](diagram/SequenceDiagram.svg) | Design Verified | PR [#20](https://github.com/vohuunghiaah/brewlite/pull/20) (`eeb51b13`) | `FR-05`, `UC-04`, JWT Auth, NestJS, TypeORM |
-| **UML-SEQ-02** | Sequence Diagram Thanh toán UC-10 | Task 2.2 | [diagram/SequenceDiagram-UC10.puml](diagram/SequenceDiagram-UC10.puml) | [diagram/SequenceDiagram-UC10.svg](diagram/SequenceDiagram-UC10.svg) | Design Verified | PR [#20](https://github.com/vohuunghiaah/brewlite/pull/20) (`eeb51b13`) | `FR-06`, `FR-08`, `FR-09`, `UC-10`, OCC Retry |
-| **UML-SEQ-03** | Sequence Diagram Hợp nhất | Task 2.2 | [diagram/SequenceDiagram-Unified.puml](diagram/SequenceDiagram-Unified.puml) | [diagram/SequenceDiagram-Unified.svg](diagram/SequenceDiagram-Unified.svg) | Design Verified | PR [#20](https://github.com/vohuunghiaah/brewlite/pull/20) (`eeb51b13`) | Đồng bộ worker activation `due-work` |
-| **UML-CLS-01** | Domain Class Diagram (Mermaid) | Task 2.3 | [diagram/ClassDiagram-Conceptual.mmd](diagram/ClassDiagram-Conceptual.mmd) | [diagram/ClassDiagram-Conceptual.svg](diagram/ClassDiagram-Conceptual.svg) | Design Verified | PR [#21](https://github.com/vohuunghiaah/brewlite/pull/21) (`ee090814`) | Toàn bộ thực thể miền: `User`, `Order`, `Product` |
+| **UML-ACT-01** | Activity Diagram Tạo đơn UC-04 | Task 2.1 | [diagrams/2.1-Activity-UC04.puml](diagrams/2.1-Activity-UC04.puml) | [diagrams/2.1-Activity-UC04.svg](diagrams/2.1-Activity-UC04.svg) | Design Verified | PR [#15](https://github.com/vohuunghiaah/brewlite/pull/15), PR [#19](https://github.com/vohuunghiaah/brewlite/pull/19) (`acb9a5ea`) | `FR-05`, `UC-04`, Giao dịch TX1 (`PENDING`) |
+| **UML-ACT-02** | Activity Diagram Thanh toán UC-10 | Task 2.1 | [diagrams/2.1-Activity-UC10.puml](diagrams/2.1-Activity-UC10.puml) | [diagrams/2.1-Activity-UC10.svg](diagrams/2.1-Activity-UC10.svg) | Design Verified | PR [#19](https://github.com/vohuunghiaah/brewlite/pull/19) (`acb9a5ea`) | `FR-06`, `FR-08`, `FR-09`, `UC-10`, TX2 (`PAID`) |
+| **UML-ACT-03** | Activity Diagram Hợp nhất | Task 2.1 | [diagrams/2.1-Activity-Unified.puml](diagrams/2.1-Activity-Unified.puml) | [diagrams/2.1-Activity-Unified.svg](diagrams/2.1-Activity-Unified.svg) | Design Verified | PR [#19](https://github.com/vohuunghiaah/brewlite/pull/19) (`acb9a5ea`) | Toàn trình luồng đặt và thanh toán |
+| **UML-SEQ-01** | Sequence Diagram Tạo đơn UC-04 | Task 2.2 | [diagrams/2.2-Sequence-UC04.puml](diagrams/2.2-Sequence-UC04.puml) | [diagrams/2.2-Sequence-UC04.svg](diagrams/2.2-Sequence-UC04.svg) | Design Verified | PR [#20](https://github.com/vohuunghiaah/brewlite/pull/20) (`eeb51b13`) | `FR-05`, `UC-04`, JWT Auth, NestJS, TypeORM |
+| **UML-SEQ-02** | Sequence Diagram Thanh toán UC-10 | Task 2.2 | [diagrams/2.2-Sequence-UC10.puml](diagrams/2.2-Sequence-UC10.puml) | [diagrams/2.2-Sequence-UC10.svg](diagrams/2.2-Sequence-UC10.svg) | Design Verified | PR [#20](https://github.com/vohuunghiaah/brewlite/pull/20) (`eeb51b13`) | `FR-06`, `FR-08`, `FR-09`, `UC-10`, OCC và bồi hoàn |
+| **UML-SEQ-03** | Sequence Diagram Hợp nhất | Task 2.2 | [diagrams/2.2-Sequence-Unified.puml](diagrams/2.2-Sequence-Unified.puml) | [diagrams/2.2-Sequence-Unified.svg](diagrams/2.2-Sequence-Unified.svg) | Design Verified | PR [#20](https://github.com/vohuunghiaah/brewlite/pull/20) (`eeb51b13`) | Thanh toán, vé và lịch sử |
+| **UML-CLS-01** | Domain Class Diagram (Mermaid) | Task 2.3 | [diagrams/2.3-Class-Domain.mmd](diagrams/2.3-Class-Domain.mmd) | [diagrams/2.3-Class-Domain.svg](diagrams/2.3-Class-Domain.svg) | Design Verified | PR [#21](https://github.com/vohuunghiaah/brewlite/pull/21) (`ee090814`) | Toàn bộ thực thể miền: `User`, `Order`, `Product` |
 | **ARCH-SPEC-01**| Đặc tả Kiến trúc Hệ thống | Task 3.1 | [architecture/README.md](architecture/README.md) | N/A | v2.2.0 / Accepted | PR [#23](https://github.com/vohuunghiaah/brewlite/pull/23) (`607c6d40`), PR [#24](https://github.com/vohuunghiaah/brewlite/pull/24) | 12 thành phần kiến trúc, Modular Monolith |
 | **ARCH-DEP-01** | Sơ đồ Triển khai (Deployment Diagram)| Task 3.2 | [architecture/DeploymentDiagram.puml](architecture/DeploymentDiagram.puml) | [architecture/DeploymentDiagram.svg](architecture/DeploymentDiagram.svg) | Accepted | PR [#23](https://github.com/vohuunghiaah/brewlite/pull/23), PR [#24](https://github.com/vohuunghiaah/brewlite/pull/24) (`4dd639ea`) | Phân định Local, CI/CD, AWS Lightsail |
 | **ARCH-ADR-IDX**| Danh mục Quyết định Kiến trúc | Task 3.1 | [architecture/adr/README.md](architecture/adr/README.md) | N/A | Accepted | PR [#23](https://github.com/vohuunghiaah/brewlite/pull/23), PR [#24](https://github.com/vohuunghiaah/brewlite/pull/24) | Tổng hợp và quản lý trạng thái ADR-001 -> 007 |
@@ -154,7 +156,7 @@ Toàn bộ các mốc hoàn thiện tài liệu đều được thực hiện th
 ## 4. Tình Trạng Nghiệm Thu Tổng Thể Các Phân Hệ (Overall Acceptance Status)
 
 - **Task 1 (Yêu cầu Phần mềm):** **PASS** (SRS v1.4.0, Use Case Overview, UC-04 chi tiết — PR #14, PR #17).
-- **Task 2 (Phân tích & Thiết kế UML):** **DESIGN VERIFIED (PASS)** (Hệ thống 14 tệp sơ đồ chính thức trong `docs/diagram/` — PR #19, PR #20, PR #21).
+- **Task 2 (Phân tích & Thiết kế UML):** **DESIGN VERIFIED (PASS)** (Bảy sơ đồ UML trong `docs/diagrams/` — PR #19, PR #20, PR #21).
 - **Task 3.1 (Kiến trúc Hệ thống & ADRs):** **PASS** (Đặc tả Modular Monolith, ADR-001 -> ADR-006 — PR #23).
 - **Task 3.2 (Sơ đồ Triển khai UML):** **PASS** (Deployment Diagram & ADR-007 AWS Lightsail — PR #24).
 - **Task 4.1 (Thiết lập Repository & Backlog):** **PASS** (Monorepo `apps/web`, `apps/api`, `docs`, Git flow, Backlog Sprint 1 & 2, DoD — PR #6, PR #25).
@@ -173,7 +175,7 @@ Khi cần tra cứu mối liên hệ giữa một yêu cầu nghiệp vụ với
 3. Đi theo các liên kết tương đối để đến trực tiếp:
    - Mục đặc tả trong [SRS](requirements/srs.md#2-hệ-thống-yêu-cầu-chức-năng-functional-requirements---fr).
    - Đặc tả ca sử dụng trong [Đặc tả UC-04](requirements/use-case-place-order.md).
-   - Sơ đồ hoạt động [Activity Diagram](diagram/ActivityDiagram.puml).
-   - Sơ đồ tuần tự [Sequence Diagram](diagram/SequenceDiagram.puml).
+   - Sơ đồ hoạt động [Activity Diagram](diagrams/2.1-Activity-UC04.puml).
+   - Sơ đồ tuần tự [Sequence Diagram](diagrams/2.2-Sequence-UC04.puml).
    - Quyết định kiến trúc [ADR-001](architecture/adr/adr/001-modular-monolith.md).
    - Mã nguồn triển khai trên nhánh `main` (`apps/api/src/orders/`).

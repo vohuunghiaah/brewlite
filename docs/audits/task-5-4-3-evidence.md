@@ -32,7 +32,7 @@ Kiểm tra D3 lần này dùng GET HTTPS và log GitHub; Compose production ch�
 
 ## D6 và G5 · Phạm vi kiểm thử phục hồi
 
-[Sequence UC-04](../diagram/SequenceDiagram.puml) và [UC-10](../diagram/SequenceDiagram-UC10.puml) mô tả cả tình huống mất xác nhận. Suite PostgreSQL đã có lỗi DB trước finalize, restart/reconcile, refund thành công nhưng cập nhật DB lỗi, retry cùng refundKey và tranh chấp worker. Các ca sau cần minh chứng riêng trên DB và mock gateway cô lập. QA/Backend lưu fault point, log timeline, trạng thái DB/gateway trước–sau restart và assertion trong docs/evidence/task-5-4-3/D6/ hoặc G5/.
+[Sequence UC-04](https://github.com/vohuunghiaah/brewlite/blob/ead9ffa329dfd4187ab68269c1fcdb5777d96832/docs/diagram/SequenceDiagram.puml) và [UC-10](https://github.com/vohuunghiaah/brewlite/blob/ead9ffa329dfd4187ab68269c1fcdb5777d96832/docs/diagram/SequenceDiagram-UC10.puml) mô tả cả tình huống mất xác nhận. Suite PostgreSQL đã có lỗi DB trước finalize, restart/reconcile, refund thành công nhưng cập nhật DB lỗi, retry cùng refundKey và tranh chấp worker. Các ca sau cần minh chứng riêng trên DB và mock gateway cô lập. QA/Backend lưu fault point, log timeline, trạng thái DB/gateway trước–sau restart và assertion trong docs/evidence/task-5-4-3/D6/ hoặc G5/.
 
 | GAP / điểm chưa chứng minh | Rủi ro | Tiêu chí đóng hoặc xử lý |
 |---|---|---|

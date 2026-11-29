@@ -1,0 +1,73 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam titleFontSize 19
+skinparam ArrowColor #455963
+skinparam ConditionStyle Diamond
+skinparam activity {
+  BackgroundColor #F3F6F6
+  BorderColor #536970
+  DiamondBackgroundColor white
+  DiamondBorderColor #536970
+  StartColor #354B54
+  EndColor #354B54
+}
+skinparam swimlaneBorderColor #BCC7C9
+skinparam swimlaneTitleBackgroundColor #E8EEEE
+skinparam swimlaneTitleFontStyle bold
+title UC-CORE-01  ·  Đặt và thanh toán đồ uống
+|Khách hàng|
+start
+:Xem menu và chọn đồ uống;
+:Chọn size, topping, số lượng\nvà xác nhận giỏ hàng;
+|BrewLite|
+if () then ([Chưa đăng nhập])
+  :Mở đăng nhập và giữ giỏ;
+  |Khách hàng|
+  :Nhập email và mật khẩu;
+  |BrewLite|
+  :Xác thực thông tin đăng nhập;
+  if () then ([Hợp lệ])
+    :Trở lại checkout;
+  else ([Sai thông tin])
+    :Báo lỗi đăng nhập;
+    stop
+  endif
+else ([Đã đăng nhập])
+endif
+:UC-04 · Kiểm tra JWT và dữ liệu;\nđọc giá, tồn kho trong TX1;
+if () then ([Tạo được đơn])
+  :COMMIT đơn PENDING và các món;\ngiữ giỏ, chưa giữ hoặc trừ kho;
+else ([Hết hàng / lỗi tạo đơn])
+  :Báo lỗi để khách sửa giỏ;
+  stop
+endif
+|Khách hàng|
+:Chọn thanh toán đơn vừa tạo;
+|BrewLite|
+:UC-10 · Kiểm tra khóa và gọi\nMock Payment Service;
+if () then ([Gateway SUCCESS])
+  :Kiểm tra kho và cập nhật bằng OCC trong TX2;
+  if () then ([COMMIT PAID])
+    :Hiện mã nhận món và xóa giỏ của đơn này;
+  else ([Xung đột kho])
+    :Rollback và bồi hoàn theo UC-10;\nhiện kết quả cho khách;
+    stop
+  endif
+else ([FAILED / PENDING])
+  if () then ([FAILED])
+    :Báo thanh toán thất bại;\nđơn PAYMENT_FAILED;
+    stop
+  else ([PENDING])
+    :Báo giao dịch chờ đối soát;
+    stop
+  endif
+endif
+|Khách hàng|
+:Mở lịch sử đơn;
+|BrewLite|
+:Hiển thị đơn của khách;
+stop
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+hide footbox
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam titleFontSize 19
+skinparam sequence {
+  ArrowColor #455963
+  LifeLineBorderColor #78898D
+  LifeLineBackgroundColor #E8EEEE
+  ParticipantBackgroundColor #EFF4F4
+  ParticipantBorderColor #536970
+  GroupBorderColor #718387
+  GroupBackgroundColor #E8EEEE
+  DividerBackgroundColor #E8EEEE
+}
+title UC-04  ·  Tạo đơn chờ thanh toán
+actor "Khách hàng" as C
+boundary "Next.js UI" as UI
+control "NestJS API" as API
+database "PostgreSQL" as DB
+C -> UI: Xác nhận giỏ hàng
+opt Chưa đăng nhập
+  UI --> C: Mở biểu mẫu đăng nhập
+  C -> UI: Gửi email và mật khẩu
+  UI -> API: POST /auth/login
+  activate API
+  API --> UI: 200 · accessToken, user / 401
+  deactivate API
+end
+break Đăng nhập thất bại hoặc dữ liệu checkout thiếu
+  UI --> C: Hiển thị lỗi và giữ giỏ
+end
+UI -> API: POST /orders · Bearer JWT\n{customerName, customerPhone, items}
+API -> API: JwtAuthGuard và ValidationPipe
+break JWT sai hoặc DTO sai
+  API --> UI: 401 hoặc 400
+  UI --> C: Hiển thị lỗi
+end
+API -> DB: BEGIN TX1
+loop Từng dòng đến hết giỏ hoặc lỗi đầu tiên
+  API -> DB: Tìm Product theo productId
+  DB --> API: Giá gốc, stock, isAvailable hoặc rỗng
+  API -> API: Cộng số lượng theo món, kiểm tra kho,\nsize và topping, tính giá từng dòng
+end
+alt Tất cả dòng hợp lệ và ghi được
+  API -> DB: Lưu Order PENDING + OrderItem (cascade)
+  API -> DB: COMMIT TX1
+  DB --> API: Đơn đã lưu
+  API --> UI: 201 · {id, status, totalAmount, items, …}
+  UI --> C: Đơn chờ thanh toán, giữ giỏ
+else Thiếu món, hết hàng hoặc cấu hình sai
+  API -> DB: ROLLBACK TX1 khi phát hiện lỗi
+  API --> UI: 404 thiếu sản phẩm / 400 lỗi nghiệp vụ
+  UI --> C: Hiển thị lỗi tạo đơn
+else Lỗi ghi trước COMMIT
+  API -> DB: ROLLBACK TX1
+  API --> UI: 500 · Lỗi tạo đơn
+  UI --> C: Báo lỗi và giữ giỏ
+end
+note over API, DB
+  id là số nguyên. TX1 chỉ đọc tồn kho.
+  Mã nhận món được cấp trong UC-10.
+end note
+@enduml

@@ -1,0 +1,99 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam titleFontSize 19
+skinparam ArrowColor #455963
+skinparam ConditionStyle Diamond
+skinparam activity {
+  BackgroundColor #F3F6F6
+  BorderColor #536970
+  DiamondBackgroundColor white
+  DiamondBorderColor #536970
+  StartColor #354B54
+  EndColor #354B54
+}
+skinparam swimlaneBorderColor #BCC7C9
+skinparam swimlaneTitleBackgroundColor #E8EEEE
+skinparam swimlaneTitleFontStyle bold
+title UC-10  ·  Thanh toán đơn đã tồn tại
+|Khách hàng|
+start
+:Chọn đơn hiện tại hoặc từ lịch sử;\nchọn MOMO, VIETQR hoặc CARD;
+|Next.js UI|
+:Gửi POST /payments với JWT;\ngửi lại cùng yêu cầu dùng cùng Idempotency-Key;
+|NestJS API + PostgreSQL|
+:Xác thực JWT, kiểm tra DTO và UUID v4;
+if () then ([Hợp lệ])
+  :Tra Payment theo khóa toàn cục;
+else ([Sai JWT / DTO / khóa])
+  :Trả 401 hoặc 400;
+  |Next.js UI|
+  :Hiển thị lỗi;
+  stop
+endif
+|NestJS API + PostgreSQL|
+if (Đã có Payment với cùng\nIdempotency-Key?\n) then ([Có])
+  :Kiểm tra chủ giao dịch,\norderId, amount và method;
+else ([Không])
+  :Khóa đơn, kiểm tra chủ, số tiền,\ntrạng thái và giao dịch đang chờ;\nCOMMIT Payment PENDING và merchantReference\nnếu đủ điều kiện;
+endif
+if () then ([Từ chối])
+  :Trả 400 / 403 / 404 / 409 theo lỗi;
+  |Next.js UI|
+  :Hiển thị lỗi từ API;
+  stop
+else ([Chấp nhận])
+endif
+|NestJS API + PostgreSQL|
+if () then ([Đã kết thúc])
+  :Trả 201 · SUCCESS / FAILED / REFUNDED;\nkhông thu tiền hoặc trừ kho lần hai;
+  |Next.js UI|
+  :Hiện vé, lỗi thanh toán hoặc\nthông báo đã hoàn theo kết quả;
+  stop
+else ([Đang xử lý])
+endif
+|NestJS API + PostgreSQL|
+if () then ([PENDING])
+  |Mock Payment Service|
+  :Tra merchantReference;\nchỉ thu nếu chưa ghi nhận;
+  |NestJS API + PostgreSQL|
+  if () then ([FAILED / PENDING])
+    :FAILED · Lưu FAILED và PAYMENT_FAILED;\nPENDING · Lưu tham chiếu, chờ đối soát;\ntrả 201 kèm trạng thái;
+    |Next.js UI|
+    :FAILED · Báo từ chối, lần mới dùng khóa mới;\nPENDING · Báo chờ và giữ khóa;
+    stop
+  else ([SUCCESS])
+  endif
+  |NestJS API + PostgreSQL|
+  :TX2 · Khóa đơn, đọc lại kết quả;\ntrừ kho một lần bằng OCC;
+  if () then ([OCC hợp lệ])
+    :COMMIT TX2 · SUCCESS + PAID\nvà mã nhận món; trả 201;
+    |Next.js UI|
+    :Hiện vé; chỉ xóa giỏ của đơn hiện tại;
+    stop
+  else ([Xung đột kho])
+    |NestJS API + PostgreSQL|
+    :ROLLBACK TX2; COMMIT TX3 với\nREFUND_PENDING và refundKey;
+  endif
+else ([REFUND_PENDING])
+  :Dùng lại refundKey đã lưu;
+endif
+|Mock Payment Service|
+:Hoàn theo refundKey;
+|NestJS API + PostgreSQL|
+if () then ([Hoàn thành công])
+  :TX4 · Ghi REFUNDED + CANCELLED;
+else ([FAILED / PENDING])
+  :Giữ REFUND_PENDING để đối soát;
+endif
+:Trả trạng thái hoàn tiền;\n409 khi vừa xung đột OCC, 201 khi replay;
+|Next.js UI|
+if () then ([REFUNDED])
+  :Báo đã hoàn tiền và hủy đơn;
+else ([REFUND_PENDING])
+  :Hiện thông báo của API và giữ khóa;
+endif
+stop
+@enduml

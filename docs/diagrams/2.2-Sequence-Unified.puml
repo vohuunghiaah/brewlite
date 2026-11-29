@@ -1,0 +1,92 @@
+@startuml
+hide footbox
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam titleFontSize 19
+skinparam sequence {
+  ArrowColor #455963
+  LifeLineBorderColor #78898D
+  LifeLineBackgroundColor #E8EEEE
+  ParticipantBackgroundColor #EFF4F4
+  ParticipantBorderColor #536970
+  GroupBorderColor #718387
+  GroupBackgroundColor #E8EEEE
+  DividerBackgroundColor #E8EEEE
+}
+title UC-CORE-01  ·  Từ menu đến lịch sử đơn
+actor "Khách hàng" as C
+boundary "Next.js UI" as UI
+control "NestJS API" as API
+database "PostgreSQL" as DB
+participant "Mock Payment\nService" as M
+== Chọn đồ uống ==
+C -> UI: Mở menu
+UI -> API: GET /products
+API -> DB: Đọc danh sách sản phẩm
+DB --> API: Danh sách
+API --> UI: 200 · Menu
+C -> UI: Chọn món
+UI -> API: GET /products/:id
+API --> UI: 200 · Chi tiết sản phẩm
+C -> UI: Chọn size, topping và xác nhận giỏ
+opt Chưa đăng nhập
+  UI -> API: POST /auth/login (email, password)
+  API --> UI: 200 · accessToken, user / 401
+end
+break Đăng nhập thất bại
+  UI --> C: Báo lỗi và giữ giỏ
+end
+== UC-04 · Tạo đơn ==
+UI -> API: POST /orders · JWT, thông tin khách, items
+API -> API: Kiểm tra JWT và DTO
+API -> DB: BEGIN TX1 · Đọc giá và tồn kho
+DB --> API: Giá và số lượng khả dụng
+break Hết hàng
+  API -> DB: ROLLBACK TX1
+  API --> UI: 400 · Không đủ tồn kho
+  UI --> C: Giữ giỏ để sửa
+end
+API -> DB: Ghi Order + items, COMMIT TX1
+DB --> API: Đơn đã lưu
+API --> UI: 201 · id số nguyên, PENDING, totalAmount
+UI --> C: Đơn chờ thanh toán
+== UC-10 · Thanh toán ==
+C -> UI: Chọn phương thức và xác nhận
+UI -> API: POST /payments · JWT, Idempotency-Key\norderId, amount, method
+API -> API: Kiểm tra JWT, DTO và khóa
+API -> DB: Kiểm tra khóa, chủ đơn và số tiền;\nCOMMIT Payment PENDING cho giao dịch mới
+DB --> API: Giao dịch đã lưu
+API -> M: Tra cứu, thu mô phỏng nếu cần
+activate M
+M --> API: SUCCESS / FAILED / PENDING
+deactivate M
+alt SUCCESS và cập nhật kho thành công
+  API -> DB: TX2 · Trừ kho OCC, ghi SUCCESS + PAID\nvà mã nhận món, COMMIT
+  API --> UI: 201 · SUCCESS, order.orderCode
+  UI --> C: Hiện vé và xóa giỏ của đơn vừa trả
+else FAILED
+  API -> DB: Lưu FAILED + PAYMENT_FAILED
+  API --> UI: 201 · FAILED
+  UI --> C: Báo từ chối, cho thử lần mới
+else PENDING hoặc xung đột kho sau SUCCESS
+  ref over API, M : UC-10 · Chờ đối soát hoặc bồi hoàn
+  API --> UI: 201 PENDING / 409 kèm trạng thái hoàn
+  UI --> C: Hiển thị thông báo theo phản hồi
+end
+opt Khi cần gửi lại cùng yêu cầu trong phiên (ví dụ chờ đối soát)
+  UI -> API: POST /payments · cùng JWT, khóa và dữ liệu
+  ref over API, M : UC-10 · Kiểm tra chủ và dùng lại giao dịch
+  API --> UI: Kết quả giao dịch
+  UI --> C: Hiển thị kết quả
+end
+opt Khách mở lịch sử
+  C -> UI: Xem đơn của tôi
+  UI -> API: GET /orders/me · JWT
+  API -> DB: Đọc đơn theo userId
+  DB --> API: Danh sách đơn
+  API --> UI: 200 · Order[]
+  UI --> C: Hiển thị lịch sử
+end
+@enduml

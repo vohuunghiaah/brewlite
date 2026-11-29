@@ -17,7 +17,7 @@
    - Ngăn chặn triệt để tình trạng tài liệu mâu thuẫn, sửa đổi âm thầm không qua kiểm duyệt, hoặc lệch pha giữa mã nguồn và tài liệu thiết kế.
    - Thiết lập quy trình 10 bước chuẩn hóa cho bất kỳ thao tác bổ sung, chỉnh sửa hoặc hủy bỏ tài liệu trong thư mục `docs/`.
 2. **Phạm vi áp dụng:**
-   - Toàn bộ các tạo phẩm thuộc **Task 1** (Yêu cầu & Use Cases: `docs/requirements/`), **Task 2** (Sơ đồ UML: `docs/diagram/`), **Task 3** (Kiến trúc & Quyết định ADR: `docs/architecture/`), và **Task 4** (Quy trình quản trị, Backlog, DoD: `docs/`).
+   - Toàn bộ các tạo phẩm thuộc **Task 1** (Yêu cầu & Use Cases: `docs/requirements/`), **Task 2** (Sơ đồ UML: `docs/diagrams/`), **Task 3** (Kiến trúc & Quyết định ADR: `docs/architecture/`), và **Task 4** (Quy trình quản trị, Backlog, DoD: `docs/`).
    - Mọi thành viên đội ngũ phát triển, kiểm thử, kiến trúc sư phần mềm và người đánh giá chất lượng (QA).
 
 ---
@@ -76,7 +76,7 @@ flowchart TD
    - Rà soát các thành phần liên đới trước khi chỉnh sửa:
      - Yêu cầu chức năng (`FR-01` -> `FR-13`) và Phi chức năng (`NFR-01` -> `NFR-07`).
      - Đặc tả Use Case (`UC-01` -> `UC-13`).
-     - Sơ đồ UML liên quan trong `docs/diagram/`.
+     - Sơ đồ UML liên quan trong `docs/diagrams/`.
      - Quyết định kiến trúc liên quan (`ADR-001` -> `ADR-007`).
      - Mã nguồn triển khai (`apps/web/`, `apps/api/`) và Ma trận truy vết [RTM](traceability-matrix.md).
 

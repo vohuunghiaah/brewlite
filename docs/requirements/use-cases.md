@@ -169,7 +169,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
       ]
     }
     ```
-- **Bước 5:** UC-04 đã thành công tại PENDING sau Bước 4. Khách hàng kích hoạt UC-10 độc lập và ứng dụng Next.js mở màn hình Thanh toán. Khách hàng chọn hình thức **"Ví điện tử (E_WALLET)"** và nhấn nút **"Xác nhận thanh toán"**.
+- **Bước 5:** UC-04 đã thành công tại PENDING sau Bước 4. Khách hàng kích hoạt UC-10 độc lập và ứng dụng Next.js mở màn hình Thanh toán. Khách hàng chọn một trong ba phương thức **MOMO, VIETQR, CARD** (ví dụ này dùng MOMO) và nhấn nút **"Xác nhận thanh toán"**.
 - **Bước 6:** Ứng dụng Next.js sinh mã duy nhất UUID-v4 làm `Idempotency-Key` (ví dụ minh họa: `e5f6a7b8-c9d0-4e1f-aa3b-4c5d6e7f8a9b`):
   - Client gửi request thanh toán:
     - `POST /payments`
@@ -180,7 +180,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
       ```json
       {
         "orderId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
-        "method": "E_WALLET",
+        "method": "MOMO",
         "amount": 60000,
         "mockOutcome": "SUCCESS"
       }
@@ -212,7 +212,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
       "id": "f6a7b8c9-d0e1-4f2a-bb4c-5d6e7f8a9b0c",
       "orderId": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
       "idempotencyKey": "e5f6a7b8-c9d0-4e1f-aa3b-4c5d6e7f8a9b",
-      "method": "E_WALLET",
+      "method": "MOMO",
       "amount": "60000.00",
       "status": "SUCCESS",
       "transactionRef": "TXN-839201",
@@ -235,7 +235,7 @@ Thành công của UC-CORE-01 được bảo đảm bởi việc tạo đơn, th
 
 #### Alt-1: Thanh toán bằng phương thức Thẻ ngân hàng (Bank Card)
 - Tại **Bước 5**, thay vì chọn Ví điện tử, khách hàng chọn tùy chọn **"Thẻ ngân hàng"**.
-- Tại **Bước 6**, request gửi `POST /payments` với trường `"method": "BANK_CARD"`.
+- Tại **Bước 6**, request gửi `POST /payments` với trường `"method": "CARD"`.
 - Hệ thống Mock Payment Service xử lý qua cổng thẻ giả lập, luồng tiếp tục thành công như Bước 8 trở đi.
 
 #### Alt-2: Khách hàng áp dụng mã khuyến mãi (Promotion - Should Have - FR-10)
@@ -400,9 +400,9 @@ Hàm kiểm soát máy trạng thái `assertTransition(currentStatus: OrderStatu
 
 ### Sơ đồ tham chiếu sau khi tách Use Case
 
-- UC-04 tạo đơn PENDING: `ActivityDiagram.puml` (Sẽ hoàn thiện ở Task 2), `SequenceDiagram.puml` (Sẽ hoàn thiện ở Task 2).
-- UC-10 thanh toán độc lập: `ActivityDiagram-UC10.puml` (Sẽ hoàn thiện ở Task 2), `SequenceDiagram-UC10.puml` (Sẽ hoàn thiện ở Task 2).
-- Bản tổng hợp đã được hoàn thiện trước khi tách được bảo toàn để tra cứu lịch sử: `ActivityDiagram-Unified.puml` (Sẽ hoàn thiện ở Task 2), `ActivityDiagram-Unified.svg` (Sẽ hoàn thiện ở Task 2). Các bản này được bảo toàn trên nhánh `docs/separate-order-payment-usecases` (PR #16), chưa được nghiệm thu trong đợt Task 1 này.
+- UC-04 tạo đơn PENDING. [Activity](../diagrams/2.1-Activity-UC04.puml) · [Sequence](../diagrams/2.2-Sequence-UC04.puml)
+- UC-10 thanh toán độc lập. [Activity](../diagrams/2.1-Activity-UC10.puml) · [Sequence](../diagrams/2.2-Sequence-UC10.puml)
+- UC-CORE-01 tích hợp hai use case. [Activity](../diagrams/2.1-Activity-Unified.puml) · [Sequence](../diagrams/2.2-Sequence-Unified.puml). Bản lịch sử trước khi tách vẫn có trong [PR #16](https://github.com/vohuunghiaah/brewlite/pull/16).
 - UC-CORE-01 tiếp tục là kịch bản tích hợp tuần tự, không thêm Use Case thứ 14. Đơn PENDING chưa giữ kho và chưa đủ điều kiện pha chế; UC-10 phải kiểm tra lại tồn kho.
 
 GAP-03 thuộc FR-10 Should Have: tỷ lệ Loyalty vẫn chờ PO; không chặn nghiệm thu phạm vi Must Have của Task 1.

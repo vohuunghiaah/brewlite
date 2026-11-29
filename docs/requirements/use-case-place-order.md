@@ -47,7 +47,7 @@
 Bản chất của `UC-10` là **thực hiện giao dịch thanh toán qua dịch vụ mô phỏng trên đơn đã có**. Trách nhiệm cụ thể của `UC-10`:
 1. Tiếp nhận mã đơn hàng đã tồn tại ở trạng thái `PENDING` (hoặc trạng thái hợp lệ để thử lại như `PAYMENT_FAILED`).
 2. Kiểm tra quyền sở hữu đơn hàng và tính toàn vẹn của số tiền thanh toán (`amount === order.totalAmount`).
-3. Tiếp nhận phương thức thanh toán ví điện tử (`E_WALLET`) hoặc thẻ (`BANK_CARD`).
+3. Tiếp nhận phương thức thanh toán MoMo (`MOMO`), VietQR (`VIETQR`) hoặc thẻ (`CARD`).
 4. Gửi yêu cầu `POST /payments` kèm HTTP Header `Idempotency-Key` (chuẩn UUID v4).
 5. Tương tác với Cổng thanh toán mô phỏng (Mock Payment Service) và nhận kết quả giao dịch.
 6. Xử lý đồng thời và kiểm soát trừ tồn kho thành phẩm bằng khóa lạc quan OCC.
@@ -73,26 +73,26 @@ Bản kết xuất đồ họa chính thức được nhúng trực tiếp dư�
 | Thuộc tính | Chi tiết đặc tả |
 | :--- | :--- |
 | **Actor chính / phụ** | Khách hàng (Customer) / Cổng thanh toán mô phỏng (Mock Payment Service). |
-| **Trigger** | Khách hàng chọn thanh toán một đơn đã tồn tại, chọn Ví/Thẻ và xác nhận thanh toán. |
-| **Tiền điều kiện** | Đơn tồn tại, khách hàng có quyền sở hữu; Order PENDING hoặc PAYMENT_FAILED; không có giao dịch đang xử lý, chưa xác định, đang hoàn tiền hoặc đã hoàn ngăn tạo giao dịch mới. Mọi yêu cầu, kể cả gửi lại cùng khóa, phải xác thực JWT và kiểm tra quyền sở hữu đơn/giao dịch trước khi trả dữ liệu. Sau đó mới tra cứu kết quả cũ theo chủ sở hữu, khóa và payload; Cùng khóa nhưng khác payload bị từ chối với 409; điều kiện tạo giao dịch mới chỉ áp dụng khi chưa có khóa trong phạm vi hợp lệ. Gửi lại khóa hợp lệ có thể trả kết quả cũ khi Order đã PAID. |
+| **Trigger** | Khách hàng chọn thanh toán một đơn đã tồn tại, chọn MOMO, VIETQR hoặc CARD và xác nhận thanh toán. |
+| **Tiền điều kiện** | Đơn tồn tại, khách hàng có quyền sở hữu; Order PENDING hoặc PAYMENT_FAILED; không có giao dịch đang xử lý, chưa xác định, đang hoàn tiền hoặc đã hoàn ngăn tạo giao dịch mới. Sau khi xác thực JWT, API tra khóa toàn cục. Với khóa cũ, API kiểm tra chủ sở hữu và dữ liệu trước khi trả kết quả. Khác chủ trả 403, cùng chủ nhưng khác orderId/amount/method trả 409; điều kiện tạo giao dịch mới chỉ áp dụng khi chưa có khóa trong phạm vi hợp lệ. Gửi lại khóa hợp lệ có thể trả kết quả cũ khi Order đã PAID. |
 | **Hậu điều kiện thành công** | Payment SUCCESS, Order PAID và tồn kho được trừ đúng một lần sau COMMIT TX2. Khách hàng nhận kết quả thanh toán. |
 | **Hậu điều kiện chưa thành công** | TX1 đã commit được bảo toàn. FAILED chuyển PAYMENT_FAILED; timeout giữ PENDING để đối soát; OCC sau SUCCESS đi theo BR-REFUND-OCC. |
-| **Truy vết** | FR-06, FR-08; FR-07 cho chuyển trạng thái và FR-09 cho OCC/trừ kho. Thiết kế mục tiêu; đối soát và hoàn tiền còn phụ thuộc GAP-01, GAP-02. |
+| **Truy vết** | FR-06, FR-08; FR-07 cho chuyển trạng thái và FR-09 cho OCC/trừ kho. Phạm vi đã triển khai và các giới hạn của thiết kế phục hồi được đối chiếu tại §9. |
 
 ### 2.3 Luồng chính UC-10
 
-1. Khách hàng chọn thanh toán đơn đã tồn tại và phương thức Ví/Thẻ.
+1. Khách hàng chọn thanh toán đơn đã tồn tại và phương thức MOMO, VIETQR hoặc CARD.
 2. Frontend gửi `POST /payments` kèm JWT, orderId, amount, method và Idempotency-Key.
 3. Backend xác thực JWT và kiểm tra quyền sở hữu đơn/giao dịch trước khi trả bất kỳ kết quả cũ nào; đối chiếu khóa/payload trong phạm vi chủ sở hữu. Cùng khóa nhưng khác payload bị từ chối với 409, không tạo attempt mới. Nếu chưa có khóa trong phạm vi hợp lệ, kiểm tra số tiền, trạng thái và cấp quyền tạo giao dịch theo cơ chế nguyên tử.
-4. Lưu attempt cùng merchantReference và công việc đối soát bền vững trước khi gọi Mock Payment Service.
+4. Với khóa mới, API khóa đơn, tra lại khóa, kiểm tra điều kiện và lưu Payment PENDING cùng merchantReference trong một transaction. Sau COMMIT, API tra merchantReference tại cổng và chỉ gọi thu tiền khi chưa có bản ghi.
 5. Mock Payment Service trả SUCCESS; Backend bắt đầu TX2.
 6. TX2 kiểm tra OCC, trừ kho, lưu Payment SUCCESS và chuyển Order PAID qua máy trạng thái.
 7. COMMIT TX2 và trả kết quả thanh toán; UC-10 hoàn tất thành công.
-8. Frontend hiển thị xác nhận PAID. Quy tắc xóa giỏ sau PAID được giữ như thiết kế hiện tại.
+8. Frontend hiển thị vé với mã nhận món sau PAID. Nếu trả đơn vừa tạo từ giỏ hiện tại, UI xóa giỏ đó. Khi trả đơn lịch sử, UI giữ giỏ hiện tại.
 
 ### 2.4 Luồng thay thế và ngoại lệ UC-10
 
-ALT-01 (Ví/Thẻ), ALT-05 (thanh toán lại) và ALT-06 (Loyalty) tại Mục 5 áp dụng cho UC-10.
+ALT-01 (phương thức) và ALT-05 (thanh toán lại) áp dụng cho UC-10. ALT-06 (Loyalty) thuộc phần mở rộng DEFERRED.
 
 - **EX-06 (Thanh toán bị cổng từ chối — mockOutcome = 'FAILED'):**
   - Cổng thanh toán phản hồi thất bại (thẻ lỗi hoặc ví không đủ số dư).
@@ -101,33 +101,37 @@ ALT-01 (Ví/Thẻ), ALT-05 (thanh toán lại) và ALT-06 (Loyalty) tại Mục 
   - Tồn kho thành phẩm không bị trừ; hệ thống **tuyệt đối không thông báo thanh toán thành công**.
   - Màn hình thanh toán hiển thị lỗi chi tiết và cung cấp nút "Thanh toán lại" để khách hàng đổi phương thức hoặc thử lại (kích hoạt lại `UC-10`).
 - **EX-07 (Thanh toán Timeout hoặc mạng chập chờn — mockOutcome = 'PENDING'):**
-  - Đơn hàng tiếp tục duy trì ở trạng thái **`PENDING`**; bản ghi `Payment` lưu `status: 'PENDING'`.
+  - Đơn giữ trạng thái trước lần trả tiền (PENDING hoặc PAYMENT_FAILED). Bản ghi `Payment` lưu `status: 'PENDING'`.
   - Hệ thống thông báo giao dịch đang được xử lý, **không công bố UC-10 đã thành công**. Khách hàng được hướng dẫn kiểm tra lịch sử trước khi thử lại để tránh trừ tiền trùng.
 - **EX-08 (Gửi lại request thanh toán trùng lặp — Idempotency Match):**
-  - Backend xác thực JWT và kiểm tra quyền sở hữu đơn/giao dịch; chỉ sau đó trả kết quả `Idempotency-Key` đã tồn tại, khớp chủ sở hữu và payload, ở trạng thái `SUCCESS`. Không tiết lộ kết quả hoặc sự tồn tại của giao dịch thuộc khách hàng khác.
-  - Backend trả về ngay kết quả giao dịch trước đó (`isDuplicate = true`), không trừ tiền lần hai, không trừ kho lặp lại.
+  - Sau khi xác thực JWT, API kiểm tra chủ sở hữu và đối chiếu orderId, amount, method. Nếu khóa khớp và Payment đã SUCCESS, FAILED hoặc REFUNDED, API trả 201 với kết quả đã lưu. Không thu tiền hoặc trừ kho lần hai.
+  - Với PENDING, API dùng lại merchantReference và tra cổng trước khi quyết định thu. Với REFUND_PENDING, API chỉ tiếp tục hoàn bằng refundKey đã lưu, trả 201 với trạng thái hiện tại rồi kết thúc lượt xử lý.
 - **EX-09 (Xung đột tồn kho đồng thời khi thanh toán — OCC Conflict):**
   - Hai giao dịch thanh toán đồng thời cho ly nước cuối cùng; giao dịch thứ hai phát hiện lệch `version`.
   - Transaction thanh toán của giao dịch thứ hai bị rollback. Thực hiện BR-REFUND-OCC bên dưới để lưu và hoàn giao dịch đã SUCCESS; trả 409 nếu HTTP còn mở; tác vụ nền lưu kết quả cho GET tiếp theo.
 
 ### BR-REFUND-OCC — Hoàn tiền mô phỏng sau xung đột tồn kho
 
+**Phạm vi đọc các quy tắc phục hồi dưới đây.** Đây là giao thức thiết kế mục tiêu, bao gồm các ca còn chờ D6. Trên baseline đã nghiệm thu, TX3 ghi REFUND_PENDING và refundKey. Mock dùng merchantReference và refundKey để hoàn. Worker tìm Payment còn chờ. GET /orders/:id trả đơn và các món, GET /payments/status/:idempotencyKey mới trả trạng thái Payment. UI chỉ giữ khóa trong phiên đang mở. [Đối chiếu nghiệp vụ với code](../audits/asm2-cross-layer-consistency.md)
+
 Thiết kế được chọn cho trường hợp Payment Service đã trả SUCCESS nhưng TX2 bị rollback do OCC:
 
 1. Rollback TX2 giữ nguyên tồn kho và trạng thái Order trước TX2.
 2. Trong transaction riêng (TX3), lưu transactionId của dịch vụ thanh toán, Idempotency-Key, refundKey cố định và Payment REFUND_PENDING. Nếu lưu thất bại, giữ khóa giao dịch đang xử lý để đối soát, khôi phục bản ghi trước khi thực hiện hoàn tiền.
 3. Gọi hoàn tiền mô phỏng toàn bộ số tiền với cùng refundKey trong mọi lần thử. Dịch vụ mô phỏng trả kết quả cũ khi nhận khóa hoàn tiền trùng.
-4. Nếu đã hoàn thành công, cập nhật Payment REFUNDED và Order CANCELLED trong cùng transaction. Nếu thất bại, đang xử lý hoặc timeout, giữ REFUND_PENDING và lưu lịch thử lại. Tác vụ đối soát xử lý tiếp bất đồng bộ, kể cả khi ứng dụng khởi động lại. Khi dịch vụ đã hoàn nhưng ghi DB thất bại, dùng lại refundKey để phục hồi kết quả.
-5. Khi HTTP thanh toán còn mở, trả 409 kèm trạng thái hoàn tiền sau lần thử đầu. Khi HTTP đã đóng, tác vụ nền chỉ lưu kết quả; client gửi GET mới để đọc trạng thái. UI thông báo đang hoàn hoặc đã hoàn, giữ thông tin đơn. Chỉ xóa giỏ tự động trong luồng Order PAID.
+4. Nếu đã hoàn thành công, ghi Payment REFUNDED và Order CANCELLED trong TX4. Chỉ xác nhận hai trạng thái sau COMMIT TX4. Nếu thất bại, đang xử lý hoặc timeout, giữ REFUND_PENDING và lưu lịch thử lại. Tác vụ đối soát xử lý tiếp bất đồng bộ, kể cả khi ứng dụng khởi động lại. Khi dịch vụ đã hoàn nhưng ghi DB thất bại, dùng lại refundKey để phục hồi kết quả.
+5. Khi HTTP thanh toán còn mở, trả 409 kèm trạng thái hoàn tiền sau lần thử đầu. Tác vụ nền lưu kết quả độc lập. UI xử lý riêng REFUNDED và hiện message của API khi nhận 409 REFUND_PENDING. Khách giữ giỏ khi bồi hoàn.
 6. Retry thanh toán cùng khóa trả trạng thái hiện có, gồm REFUND_PENDING hoặc REFUNDED. Từ chối khóa thanh toán mới cho đơn có giao dịch đang hoàn hoặc đã hủy.
 7. Hoàn tiền trong tình huống này không tăng tồn kho vì TX2 đã rollback. Quy tắc hủy một đơn PAID đã trừ kho được đặc tả riêng.
 
 Tiêu chí kiểm chứng: hai khách mua sản phẩm cuối cùng tạo một đơn PAID; giao dịch còn lại được hoàn đúng một lần. Lặp request thanh toán/hoàn tiền và khởi động lại tác vụ không tạo khoản thu hoặc hoàn trùng. Timeout hoàn tiền giữ REFUND_PENDING, sau đối soát thành công chuyển REFUNDED/CANCELLED. Tổng tồn kho chỉ giảm cho đơn PAID.
 
-Đây là thiết kế cần triển khai và kiểm thử ở backend/mock payment; trạng thái tài liệu không xác nhận tính năng đã chạy trong mã nguồn.
+Thiết kế phục hồi chi tiết được lưu làm cơ sở kiểm thử. Các bước đã triển khai, bằng chứng PostgreSQL và các trường hợp D6 còn mở được phân định trong [hồ sơ UML](../audits/task2-uml-acceptance.md).
 
 
 ### Quy tắc retry và đối soát giao dịch
+
+Hai mục dưới ghi lại thiết kế phục hồi mục tiêu dùng cho D6. Ở phiên bản đã nghiệm thu, worker quét các bản ghi Payment đang chờ. Các yêu cầu về bản ghi công việc và lịch thử lại riêng vẫn thuộc thiết kế mục tiêu.
 
 - Trước mọi phản hồi giao dịch cũ, xác thực JWT và kiểm tra quyền sở hữu đơn/giao dịch; khóa idempotency không thay thế quyền truy cập.
 - Gửi lại cùng yêu cầu dùng cùng Idempotency-Key và payload. Khi FAILED đã được xác minh, lần thanh toán mới trên cùng đơn dùng khóa mới.
@@ -144,7 +148,7 @@ Tiêu chí kiểm chứng: hai khách mua sản phẩm cuối cùng tạo một 
 - Gửi merchantReference tới cổng mô phỏng và hỗ trợ tra cứu bằng mã này. transactionId được lưu khi nhận được; timeout trước khi có transactionId vẫn tra cứu được. Chưa tìm thấy giao dịch chưa đủ để kết luận FAILED.
 - Timeout trả 201/PENDING và kết thúc lượt POST /payments. Tác vụ nền tiếp nhận công việc đến hạn và cập nhật dữ liệu, không phản hồi vào HTTP đã đóng.
 - SUCCESS sau đối soát áp dụng TX2/OCC đúng một lần. OCC xung đột tạo REFUND_PENDING và công việc hoàn tiền trong TX3; tác vụ hoàn tiền chạy với cùng refundKey.
-- Nhánh đồng bộ còn HTTP mở có thể trả 409 kèm trạng thái hoàn tiền sau lần thử đầu. Sau khi HTTP đóng, client đọc kết quả bằng một lượt GET /orders/:id có xác thực quyền sở hữu.
+- Nhánh đồng bộ còn HTTP mở có thể trả 409 kèm trạng thái hoàn tiền sau lần thử đầu. GET /orders/:id đọc đơn và món của chủ đơn. GET /payments/status/:idempotencyKey đọc trạng thái Payment. UI nạp lịch sử/chi tiết khi cần, không polling giao dịch.
 
 
 ---
@@ -161,7 +165,7 @@ Tiêu chí kiểm chứng: hai khách mua sản phẩm cuối cùng tạo một 
 | **Trigger** | Khách hàng nhấn **"Xác nhận đặt hàng"** tại giỏ hàng/checkout. |
 | **Tiền điều kiện** | 1. Khách hàng đã truy cập ứng dụng BrewLite và giỏ hàng có ít nhất một (01) đồ uống hợp lệ.<br>2. Các sản phẩm trong giỏ có trạng thái kinh doanh (`isAvailable = true`) và đủ tồn kho thành phẩm (`stock >= quantity`).<br>3. Khách hàng đã đăng nhập tài khoản hợp lệ với JWT Bearer Token (FR-04).<br>4. Backend API và CSDL PostgreSQL đang hoạt động bình thường. |
 | **Hậu điều kiện thành công (Success Postconditions)** | Order và OrderItem được lưu hợp lệ, TX1 đã COMMIT; Order = **PENDING**. Khách hàng nhận id (số nguyên) và totalAmount. UC-04 không tạo Payment, không chuyển PAID và không trừ hoặc giữ tồn kho. Đơn chưa thanh toán chưa được pha chế hoặc nhận đồ uống. |
-| **Hậu điều kiện thất bại / Chưa hoàn tất (Failure / Incomplete Postconditions)** | Validation thất bại thì không tạo đơn. Lỗi trước COMMIT TX1 phải ROLLBACK phần đã ghi; giỏ được giữ nguyên và khách nhận lỗi 400/401/409/500 tương ứng. Lỗi UC-10 phát sinh sau này không làm mất kết quả tạo đơn đã COMMIT. |
+| **Hậu điều kiện thất bại / Chưa hoàn tất (Failure / Incomplete Postconditions)** | Validation thất bại thì không tạo đơn. Lỗi trước COMMIT TX1 phải ROLLBACK phần đã ghi; giỏ được giữ nguyên và khách nhận lỗi 400/401/404/500 tương ứng. Lỗi UC-10 phát sinh sau này không làm mất kết quả tạo đơn đã COMMIT. |
 
 ---
 
@@ -174,8 +178,8 @@ Tiêu chí kiểm chứng: hai khách mua sản phẩm cuối cùng tạo một 
 3. **Khách hàng** nhập ghi chú nếu cần và nhấn **"Xác nhận đặt hàng"**.
 4. **Frontend** kiểm tra dữ liệu giỏ và phiên đăng nhập.
 5. **Frontend** gửi `POST /orders` kèm JWT và CreateOrderDto.
-6. **Backend** xác thực JWT, validate dữ liệu, kiểm tra khả dụng và tồn kho sơ bộ, tính lại giá phía máy chủ.
-7. **Backend** bắt đầu TX1, lưu Order và OrderItem với Order = PENDING, rồi COMMIT TX1.
+6. **Backend** xác thực JWT và kiểm tra CreateOrderDto trước TX1.
+7. Trong TX1, **Backend** đọc sản phẩm, kiểm tra tồn theo tổng số lượng từng món, tính giá, lưu Order PENDING và OrderItem rồi COMMIT.
 8. **Backend** phản hồi 201 Created với id (số nguyên), totalAmount và PENDING.
 9. **Frontend** hiển thị kết quả tạo đơn và số tiền cần thanh toán. **UC-04 kết thúc thành công.**
 
@@ -188,7 +192,7 @@ Tiêu chí kiểm chứng: hai khách mua sản phẩm cuối cùng tạo một 
 
 | Mã | Điều kiện kích hoạt | Cách xử lý của hệ thống |
 | :--- | :--- | :--- |
-| **ALT-01** | Khách hàng chọn thanh toán bằng Thẻ ngân hàng (Bank Card) | Thuộc UC-10 độc lập (Mục 2.3 Bước 1–2): gửi method BANK_CARD thay cho E_WALLET trên đơn đã tồn tại. |
+| **ALT-01** | Khách hàng chọn thanh toán bằng Thẻ ngân hàng (Bank Card) | Thuộc UC-10 độc lập (Mục 2.3 Bước 1–2): gửi method CARD thay cho MOMO trên đơn đã tồn tại. |
 | **ALT-02** | Khách hàng áp dụng mã khuyến mãi (`UC-09` - Should Have / FR-10) | Tại Bước 2 hoặc 3, khách hàng nhập mã `BREW20`. Hệ thống kiểm tra điều kiện model `Promotion` (đơn $\ge$ 50.000đ), chiết khấu 20%, cập nhật `discountAmount` và `totalAmount`. Bước 5 gửi kèm `promoCode`; UC-10 độc lập sử dụng số tiền đã chiết khấu khi khách chọn thanh toán sau đó. |
 | **ALT-03** | Khách hàng đặt món tiêu chuẩn không có topping | Cho phép tạo đơn với danh sách topping rỗng (`toppings: []`), đơn giá tính theo size niêm yết. |
 | **ALT-04** | Khách hàng chưa đăng nhập khi nhấn đặt hàng | Tại Bước 4, hệ thống phát hiện chưa có JWT Token; client tạm lưu giỏ hàng vào `localStorage`, chuyển hướng sang Đăng nhập (`UC-08`); sau khi đăng nhập thành công, tự động điều hướng quay lại và tiếp tục từ Bước 5. |
@@ -203,7 +207,7 @@ UC-04 xử lý ngoại lệ tạo đơn tại Tầng A và B. Tầng C tham chi�
 
 ### Tầng A — Ngoại lệ trước khi tạo đơn (Pre-Order Exceptions):
 - **EX-01 (Giỏ hàng rỗng):** Nút đặt đơn bị vô hiệu hóa. Nếu client cố tình gọi `POST /orders` với `items: []`, backend trả về HTTP 400 Bad Request. Không tạo đơn.
-- **EX-02 (Sản phẩm hết hàng / Không đủ tồn kho):** Backend kiểm tra `stock < quantity`, từ chối tạo đơn với HTTP 400 Bad Request hoặc HTTP 409 Conflict. Giỏ hàng được giữ nguyên để khách hàng điều chỉnh món.
+- **EX-02 (Sản phẩm hết hàng / Không đủ tồn kho):** Backend trả HTTP 400 khi tổng số lượng của một sản phẩm vượt tồn kho, hoặc 404 khi không tìm thấy sản phẩm. Giỏ hàng được giữ nguyên để khách hàng điều chỉnh món.
 - **EX-03 (Chưa xác thực hoặc JWT hết hạn):** `JwtAuthGuard` chặn request với HTTP 401 Unauthorized. Chuyển hướng khách hàng đăng nhập lại, bảo toàn giỏ hàng.
 - **EX-04 (Sai lệch giá giữa client và server):** Backend tính lại giá theo dữ liệu CSDL. Nếu phát hiện client can thiệp sửa giá trái phép, trả về HTTP 400 Bad Request.
 
@@ -258,7 +262,7 @@ Scenario: Khách hàng hoàn tất quy trình đặt hàng không tiền mặt t
   Then Mock Payment Service phản hồi giao dịch được chấp thuận (SUCCESS)
   And hàm assertTransition chuyển trạng thái đơn hàng từ PENDING sang PAID
   And hệ thống trừ tồn kho thành phẩm tương ứng qua cơ chế khóa lạc quan OCC
-  And giỏ hàng trên client được làm trống
+  And giỏ hàng hiện tại được làm trống khi thanh toán đơn vừa tạo từ giỏ đó
   And giao diện hiển thị màn hình xác nhận đặt hàng thành công kèm mã nhận nước tại quầy
   And Use Case UC-10 chính thức hoàn tất thành công sau COMMIT TX2
 
@@ -275,13 +279,10 @@ Scenario: Xử lý khi thanh toán thất bại trong quy trình đặt hàng
 
 ## 9. Liên Kết Thiết Kế Kỹ Thuật (Task 2 Alignment)
 
-Đặc tả UC-04 và UC-10 độc lập trong tài liệu này là cơ sở trực tiếp cho các biểu đồ thiết kế trong **Task 2**:
-1. **Lược đồ Lớp (Class Diagram):** Mô hình hóa cấu trúc quan hệ giữa thực thể `Order`, `OrderItem`, `Payment`, enum `OrderStatus` (`PENDING`, `PAID`, `PAYMENT_FAILED`) và cơ chế khóa lạc quan `version`.
-2. **Sơ đồ Tuần tự (Sequence Diagram):** Biểu diễn hai Use Case độc lập trong kịch bản UC-CORE-01:
-   - UC-04 (`SequenceDiagram.puml` (Sẽ hoàn thiện ở Task 2)): `Client -> OrdersController -> OrdersService -> DB Transaction 1 (Commit PENDING) -> HTTP 201 Created`.
-   - UC-10 (`SequenceDiagram-UC10.puml` (Sẽ hoàn thiện ở Task 2)): `Client -> PaymentsController (UC-10) -> PaymentsService -> Mock Payment -> DB Transaction 2 (OCC Deduct Stock, Commit PAID) -> HTTP 201 -> Màn hình xác nhận`.
-3. **Sơ đồ Máy trạng thái (State Machine Diagram):** Thể hiện rõ vòng đời chuyển đổi trạng thái của đơn hàng từ `Initial -> PENDING -> PAID` (hoặc `PAYMENT_FAILED`), khẳng định `PENDING` là trạng thái chờ và chỉ `PAID` mới đưa đơn vào chu trình pha chế.
+| Phạm vi | Activity | Sequence |
+|---|---|---|
+| Level 1 · UC-CORE-01 | [Menu đến lịch sử](../diagrams/2.1-Activity-Unified.svg) | [Tương tác xuyên lớp](../diagrams/2.2-Sequence-Unified.svg) |
+| Level 2 · UC-04 | [Tạo đơn PENDING](../diagrams/2.1-Activity-UC04.svg) | [TX1](../diagrams/2.2-Sequence-UC04.svg) |
+| Level 2 · UC-10 | [Thanh toán đơn đã tồn tại](../diagrams/2.1-Activity-UC10.svg) | [TX2/OCC và bồi hoàn](../diagrams/2.2-Sequence-UC10.svg) |
 
-Activity tương ứng: `ActivityDiagram.puml` (Sẽ hoàn thiện ở Task 2) và `ActivityDiagram-UC10.puml` (Sẽ hoàn thiện ở Task 2).
-
-GAP-03 (tỷ lệ Loyalty) đã chốt; FR-10 Should Have vẫn hoãn triển khai; không chặn nghiệm thu phạm vi Must Have của UC-04/UC-10.
+Project Leader đã chốt thiết kế của hai use case và mô hình miền ngày 30/11/2026. [Danh mục nguồn, bản xuất và ma trận nghiệm thu](../audits/task2-uml-acceptance.md) · [Mô hình lớp domain](../diagrams/2.3-Class-Domain.svg). GAP-03 đã chốt công thức. Loyalty tiếp tục DEFERRED.

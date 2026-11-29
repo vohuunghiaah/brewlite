@@ -2,6 +2,8 @@
 
 Ứng dụng đặt đồ uống dùng Next.js, NestJS và PostgreSQL 16. Khách xem menu, chọn size/topping và quản lý giỏ hàng. Tạo đơn và thanh toán yêu cầu đăng nhập. Nghiệm thu ASM2 hiện ở mức **PARTIAL**. [Báo cáo Task 1–5](docs/audits/ASM2-FINAL-ACCEPTANCE-REPORT.md) · [GAP và quyết định C1–C4](docs/audits/asm2-gap-register.md)
 
+[Thư mục UML Task 2](docs/diagrams/) · [Sáu sơ đồ đặt hàng và thanh toán, bản trình chiếu và ma trận nghiệm thu Task 2.1–2.2](docs/audits/task2-uml-acceptance.md)
+
 ## Chạy LOCAL và Postman
 
 Cài Git, Docker Desktop (Linux containers) và Node.js 24. Clone repository, mở PowerShell tại thư mục gốc rồi làm theo [hướng dẫn tạo .env, sinh JWT_SECRET và catalog key](docs/testing/postman-local-guide.md). Trong checkout đã cấu hình:
