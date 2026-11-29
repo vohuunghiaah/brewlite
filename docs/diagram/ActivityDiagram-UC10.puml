@@ -5,6 +5,7 @@ skinparam defaultFontName Arial
 skinparam defaultFontSize 14
 skinparam titleFontSize 19
 skinparam ArrowColor #455963
+skinparam ConditionStyle Diamond
 skinparam activity {
   BackgroundColor #F3F6F6
   BorderColor #536970
@@ -47,10 +48,12 @@ endif
 if (Kết quả cổng?) then (FAILED)
   :Lưu FAILED + PAYMENT_FAILED;\nbáo từ chối, cho thử với khóa mới;
   stop
-elseif (Còn chờ?) then (PENDING)
-  :Lưu tham chiếu, giữ Payment PENDING;\ntrả trạng thái chờ đối soát;
-  stop
-else (SUCCESS)
+else (khác)
+  if (Còn chờ?) then (PENDING)
+    :Lưu tham chiếu, giữ Payment PENDING;\ntrả trạng thái chờ đối soát;
+    stop
+  else (SUCCESS)
+  endif
 endif
   :TX2 · Khóa đơn, kiểm tra đã xử lý;\ntrừ kho theo version và số lượng;
   if (Kho cập nhật thành công?) then (có)

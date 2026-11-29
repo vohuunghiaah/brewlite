@@ -5,6 +5,7 @@ skinparam defaultFontName Arial
 skinparam defaultFontSize 14
 skinparam titleFontSize 19
 skinparam ArrowColor #455963
+skinparam ConditionStyle Diamond
 skinparam activity {
   BackgroundColor #F3F6F6
   BorderColor #536970
@@ -45,12 +46,14 @@ endif
 :UC-10 · Kiểm tra khóa và xử lý\nthanh toán qua dịch vụ mô phỏng;
 if (Kết quả thanh toán?) then (SUCCESS)
   :Xác nhận PAID sau TX2/OCC;\nhiện mã nhận món và xóa giỏ đơn này;
-elseif (Bị từ chối?) then (FAILED)
-  :Báo thanh toán thất bại;\nđơn PAYMENT_FAILED;
-  stop
-else (đang chờ / bồi hoàn)
-  :Hiện thông báo theo phản hồi;\nchi tiết tại UC-10;
-  stop
+else (khác)
+  if (Bị từ chối?) then (FAILED)
+    :Báo thanh toán thất bại;\nđơn PAYMENT_FAILED;
+    stop
+  else (đang chờ / bồi hoàn)
+    :Hiện thông báo theo phản hồi;\nchi tiết tại UC-10;
+    stop
+  endif
 endif
 |Khách hàng|
 :Mở lịch sử đơn;

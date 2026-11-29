@@ -5,6 +5,7 @@ skinparam defaultFontName Arial
 skinparam defaultFontSize 14
 skinparam titleFontSize 19
 skinparam ArrowColor #455963
+skinparam ConditionStyle Diamond
 skinparam activity {
   BackgroundColor #F3F6F6
   BorderColor #536970
