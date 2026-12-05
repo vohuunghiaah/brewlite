@@ -1,4 +1,6 @@
 @startuml
+' Render with scripts/render-activity-uc04.py --jar <plantuml.jar>.
+' The two nested exits marked below share one API response merge in the figure.
 skinparam backgroundColor white
 skinparam shadowing false
 skinparam defaultFontName Arial
@@ -53,6 +55,7 @@ if () then ([Hợp lệ])
   else ([Món hoặc cấu hình lỗi])
     :ROLLBACK TX1 · Trả 400 nếu hết hàng / sai tùy chọn,\n404 nếu thiếu sản phẩm;
   endif
+  ' Merge this exit with the invalid JWT/DTO response below.
 else ([JWT hoặc DTO sai])
   :Trả 401 (JWT) hoặc 400 (DTO);
 endif
